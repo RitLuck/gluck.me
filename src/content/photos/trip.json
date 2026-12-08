@@ -1,12 +1,11 @@
 [
   {
-    "id": "japan-trip",
-    "lat": 35.6586,
-    "lng": 139.7454,
-    "date": "2026-07-04",
-    "title": "Minato, Tokyo",
+    "lat": 34.6687,
+    "lng": 135.5013,
+    "date": "2026-06-25",
+    "title": "Dotonbori, Osaka",
     "thumbnails": [
-      "/photos/full/01.png"
+      "/photos/01.png"
     ]
   }
 ]
