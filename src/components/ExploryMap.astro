@@ -14,6 +14,17 @@ const { photosData } = Astro.props;
 
 <div id="explory-map"></div>
 
+<!-- Full-size Photo Lightbox -->
+<div id="explory-lightbox" class="lightbox-overlay" aria-hidden="true">
+  <button id="lightbox-close" class="lightbox-btn lightbox-close" aria-label="Close">&times;</button>
+  <button id="lightbox-prev" class="lightbox-btn lightbox-nav lightbox-prev" aria-label="Previous">&#8249;</button>
+  <div class="lightbox-stage">
+    <img id="lightbox-img" src="" alt="Full view" />
+    <div id="lightbox-caption" class="lightbox-caption"></div>
+  </div>
+  <button id="lightbox-next" class="lightbox-btn lightbox-nav lightbox-next" aria-label="Next">&#8250;</button>
+</div>
+
 <script is:inline define:vars={{ photosData }}>
   window.__PHOTOS_DATA__ = photosData;
 </script>
@@ -30,7 +41,7 @@ const { photosData } = Astro.props;
     const tileUrl = cartoKey
       ? `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=${cartoKey}`
       : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-    
+
     const map = L.map('explory-map', {
       zoomControl: true,
       minZoom: 2
@@ -42,19 +53,17 @@ const { photosData } = Astro.props;
       maxZoom: 20
     }).addTo(map);
 
-    // Force map to recalculate bounds and eliminate grey bottom area
     setTimeout(() => {
       map.invalidateSize();
     }, 100);
 
-    // Custom cluster logic: sums total photos across all grouped markers
     const markers = (L as any).markerClusterGroup({
       showCoverageOnHover: false,
       maxClusterRadius: 50,
       iconCreateFunction: (cluster: any) => {
         const children = cluster.getAllChildMarkers();
         let totalPhotosInCluster = 0;
-        
+
         children.forEach((child: any) => {
           totalPhotosInCluster += child.options.photoCount || 0;
         });
@@ -67,10 +76,14 @@ const { photosData } = Astro.props;
       }
     });
 
-    data.forEach((item: any) => {
+    data.forEach((item: any, locIndex: number) => {
       const totalPhotos = item.thumbnails.length;
       const displayPhotos = item.thumbnails.slice(0, 6);
       const extraCount = totalPhotos > 6 ? totalPhotos - 6 : 0;
+
+      // Adapt grid layout to photo count
+      const gridLayoutClass =
+        totalPhotos === 1 ? 'grid-single' : totalPhotos === 2 ? 'grid-double' : 'grid-multi';
 
       const customIcon = L.divIcon({
         html: `<div class="explory-cluster">${totalPhotos}</div>`,
@@ -92,18 +105,27 @@ const { photosData } = Astro.props;
       const popupContent = `
         <div class="explory-card">
           <div class="card-header">
-            <span class="photo-count">${totalPhotos} photo${totalPhotos > 1 ? 's' : ''}</span>
-            <span class="click-hint">Click to view details</span>
+            <span class="photo-count">${item.title ? item.title : `${totalPhotos} photo${totalPhotos > 1 ? 's' : ''}`}</span>
+            <span class="click-hint">Click photo to enlarge</span>
           </div>
 
-          <div class="card-grid">
-            ${displayPhotos.map((img: string) => `<img src="${img}" alt="Thumbnail" />`).join('')}
-            ${extraCount > 0 ? `
-              <div class="more-tile">
+          <div class="card-grid ${gridLayoutClass}">
+            ${displayPhotos
+              .map(
+                (img: string, imgIndex: number) =>
+                  `<img src="${img}" alt="Photo ${imgIndex + 1}" data-loc="${locIndex}" data-idx="${imgIndex}" />`
+              )
+              .join('')}
+            ${
+              extraCount > 0
+                ? `
+              <div class="more-tile" data-loc="${locIndex}" data-idx="6">
                 <span class="more-num">+${extraCount}</span>
                 <span class="more-text">More</span>
               </div>
-            ` : ''}
+            `
+                : ''
+            }
           </div>
 
           <div class="card-footer">
@@ -119,15 +141,94 @@ const { photosData } = Astro.props;
         </div>
       `;
 
-      marker.bindPopup(popupContent, { 
-        maxWidth: 320, 
+      marker.bindPopup(popupContent, {
+        maxWidth: 360,
         className: 'explory-custom-popup',
-        closeButton: false 
+        closeButton: false
       });
       markers.addLayer(marker);
     });
 
     map.addLayer(markers);
+
+    // --- Lightbox Logic ---
+    const lightbox = document.getElementById('explory-lightbox');
+    const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement | null;
+    const lightboxCaption = document.getElementById('lightbox-caption');
+    const prevBtn = document.getElementById('lightbox-prev');
+    const nextBtn = document.getElementById('lightbox-next');
+    const closeBtn = document.getElementById('lightbox-close');
+
+    let currentPhotos: string[] = [];
+    let currentIndex = 0;
+    let currentTitle = '';
+
+    function renderLightbox() {
+      if (!lightboxImg || !lightboxCaption || !currentPhotos.length) return;
+      lightboxImg.src = currentPhotos[currentIndex];
+      const titlePrefix = currentTitle ? `${currentTitle} • ` : '';
+      lightboxCaption.textContent = `${titlePrefix}${currentIndex + 1} / ${currentPhotos.length}`;
+
+      const showNav = currentPhotos.length > 1 ? 'flex' : 'none';
+      if (prevBtn) prevBtn.style.display = showNav;
+      if (nextBtn) nextBtn.style.display = showNav;
+    }
+
+    function openLightbox(locIndex: number, photoIndex: number) {
+      const item = data[locIndex];
+      if (!item || !lightbox) return;
+      currentPhotos = item.thumbnails;
+      currentIndex = photoIndex;
+      currentTitle = item.title || '';
+      renderLightbox();
+      lightbox.classList.add('open');
+      lightbox.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeLightbox() {
+      if (!lightbox) return;
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden', 'true');
+    }
+
+    document.addEventListener('click', (e) => {
+      const target = (e.target as HTMLElement).closest('[data-loc][data-idx]') as HTMLElement | null;
+      if (target) {
+        const locIdx = Number(target.dataset.loc);
+        const imgIdx = Number(target.dataset.idx);
+        openLightbox(locIdx, imgIdx);
+      }
+    });
+
+    prevBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      currentIndex = (currentIndex - 1 + currentPhotos.length) % currentPhotos.length;
+      renderLightbox();
+    });
+
+    nextBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      currentIndex = (currentIndex + 1) % currentPhotos.length;
+      renderLightbox();
+    });
+
+    closeBtn?.addEventListener('click', closeLightbox);
+    lightbox?.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox?.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft' && currentPhotos.length > 1) {
+        currentIndex = (currentIndex - 1 + currentPhotos.length) % currentPhotos.length;
+        renderLightbox();
+      }
+      if (e.key === 'ArrowRight' && currentPhotos.length > 1) {
+        currentIndex = (currentIndex + 1) % currentPhotos.length;
+        renderLightbox();
+      }
+    });
   });
 </script>
 
@@ -144,7 +245,7 @@ const { photosData } = Astro.props;
     color: #f4f4f5;
     border-radius: 16px;
     padding: 16px;
-    box-shadow: 0 20px 30px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 20px 30px rgba(0, 0, 0, 0.45);
   }
 
   .explory-custom-popup .leaflet-popup-content {
@@ -161,37 +262,77 @@ const { photosData } = Astro.props;
     flex-direction: column;
     gap: 12px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    width: 280px;
+    width: 320px;
+  }
+
+  @media (max-width: 420px) {
+    .explory-card {
+      width: 270px;
+    }
   }
 
   .card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
   }
 
   .photo-count {
     font-weight: 700;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     color: #ffffff;
   }
 
   .click-hint {
     font-size: 0.75rem;
     color: #909098;
+    white-space: nowrap;
   }
 
   .card-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
+  }
+
+  /* 1 photo: full-width hero thumbnail */
+  .card-grid.grid-single {
+    grid-template-columns: 1fr;
+  }
+
+  .card-grid.grid-single img {
+    height: 210px;
+  }
+
+  /* 2 photos: 50/50 split */
+  .card-grid.grid-double {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .card-grid.grid-double img {
+    height: 140px;
+  }
+
+  /* 3+ photos: 3-column grid */
+  .card-grid.grid-multi {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .card-grid.grid-multi img {
+    height: 95px;
   }
 
   .card-grid img {
     width: 100%;
-    height: 80px;
     object-fit: cover;
     border-radius: 10px;
+    cursor: zoom-in;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+  }
+
+  .card-grid img:hover {
+    transform: scale(1.02);
+    opacity: 0.92;
   }
 
   .more-tile {
@@ -201,7 +342,8 @@ const { photosData } = Astro.props;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    height: 80px;
+    height: 95px;
+    cursor: pointer;
   }
 
   .more-num {
@@ -248,5 +390,89 @@ const { photosData } = Astro.props;
     justify-content: center;
     font-size: 0.95rem;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  }
+
+  /* --- Lightbox Overlay --- */
+  .lightbox-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 6, 10, 0.92);
+    backdrop-filter: blur(6px);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .lightbox-overlay.open {
+    display: flex;
+  }
+
+  .lightbox-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 90vw;
+    max-height: 90vh;
+  }
+
+  .lightbox-stage img {
+    max-width: 90vw;
+    max-height: 80vh;
+    border-radius: 12px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+    object-fit: contain;
+  }
+
+  .lightbox-caption {
+    color: #cbd5e1;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88rem;
+  }
+
+  .lightbox-btn {
+    position: fixed;
+    background: rgba(29, 29, 33, 0.85);
+    border: 1px solid #2e2e35;
+    color: #ffffff;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease;
+  }
+
+  .lightbox-btn:hover {
+    background: #818cf8;
+    color: #0b0c10;
+  }
+
+  .lightbox-close {
+    top: 1.25rem;
+    right: 1.5rem;
+    width: 42px;
+    height: 42px;
+    font-size: 1.6rem;
+    line-height: 1;
+  }
+
+  .lightbox-nav {
+    top: 50%;
+    transform: translateY(-50%);
+    width: 46px;
+    height: 46px;
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .lightbox-prev {
+    left: 1.25rem;
+  }
+
+  .lightbox-next {
+    right: 1.25rem;
   }
 </style>
