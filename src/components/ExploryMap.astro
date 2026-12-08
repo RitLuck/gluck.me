@@ -26,15 +26,17 @@ const { photosData } = Astro.props;
 
   document.addEventListener('DOMContentLoaded', () => {
     const data = (window as any).__PHOTOS_DATA__ || [];
+    const cartoKey = import.meta.env.PUBLIC_CARTO_KEY;
+    const tileUrl = cartoKey
+      ? `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=${cartoKey}`
+      : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
     
     const map = L.map('explory-map', {
       zoomControl: true,
       minZoom: 2
     }).setView([35.3060, 139.4827], 6);
 
-    // 100% Free Dark Map Tiles (No API Key / No Watermarks)
-        // Free Dark Map Tiles (No API Key / Works on any domain)
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    L.tileLayer(tileUrl, {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
       subdomains: 'abcd',
       maxZoom: 20
