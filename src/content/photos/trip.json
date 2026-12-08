@@ -8,5 +8,23 @@
     "thumbnails": [
       "/photos/01.png"
     ]
+  },
+  {
+    "id": "usj-osaka",
+    "lat": 34.6654,
+    "lng": 135.4323,
+    "date": "2026-06-26",
+    "title": "Universal Studios Japan",
+    "thumbnails": [
+      "/photos/02.png",
+      "/photos/03.png",
+      "/photos/04.png",
+      "/photos/05.png",
+      "/photos/06.png",
+      "/photos/07.png",
+      "/photos/08.png",
+      "/photos/09.png",
+      "/photos/10.png"
+    ]
   }
 ]
