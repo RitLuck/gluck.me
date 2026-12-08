@@ -25,7 +25,147 @@
       "/photos/08.png",
       "/photos/09.png",
       "/photos/10.png",
-      "/photos/11.png"
+      "/photos/11.png",
+      "/photos/12.png",
+      "/photos/13.png",
+      "/photos/14.png",
+      "/photos/15.png",
+      "/photos/16.png",
+      "/photos/17.png",
+      "/photos/18.png"
+    ]
+  },
+  {
+    "id": "osaka-castle",
+    "lat": 34.6873,
+    "lng": 135.5260,
+    "date": "2026-06-27",
+    "title": "Osaka Castle",
+    "thumbnails": [
+      "/photos/19.png",
+      "/photos/20.png"
+    ]
+  },
+  {
+    "id": "namba-yasaka-shrine",
+    "lat": 34.6613,
+    "lng": 135.4967,
+    "date": "2026-06-27",
+    "title": "Namba Yasaka Shrine",
+    "thumbnails": [
+      "/photos/21.png",
+      "/photos/22.png",
+      "/photos/23.png",
+      "/photos/24.png"
+    ]
+  },
+  {
+    "id": "takoyaki-wanaka-namba",
+    "lat": 34.6653,
+    "lng": 135.5032,
+    "date": "2026-06-27",
+    "title": "Takoyaki Wanaka Namba",
+    "thumbnails": [
+      "/photos/25.png"
+    ]
+  },
+  {
+    "id": "jr-osaka-station",
+    "lat": 34.7025,
+    "lng": 135.4959,
+    "date": "2026-06-28",
+    "title": "JR Osaka Station",
+    "thumbnails": [
+      "/photos/26.png"
+    ]
+  },
+  {
+    "id": "osaka-umeda-station",
+    "lat": 34.7055,
+    "lng": 135.4983,
+    "date": "2026-06-28",
+    "title": "Osaka-Umeda Station",
+    "thumbnails": [
+      "/photos/27.png",
+      "/photos/28.png"
+    ]
+  },
+  {
+    "id": "tennoji-park",
+    "lat": 34.6499,
+    "lng": 135.5092,
+    "date": "2026-06-28",
+    "title": "Tennoji Park",
+    "thumbnails": [
+      "/photos/29.png",
+      "/photos/30.png",
+      "/photos/31.png",
+      "/photos/32.png"
+    ]
+  },
+  {
+    "id": "abeno-ward-osaka",
+    "lat": 34.6465,
+    "lng": 135.5131,
+    "date": "2026-06-28",
+    "title": "Abenosuji, Abeno Ward",
+    "thumbnails": [
+      "/photos/33.png",
+      "/photos/34.png"
+    ]
+  },
+  {
+    "id": "harukas-300",
+    "lat": 34.6460,
+    "lng": 135.5135,
+    "date": "2026-06-28",
+    "title": "Harukas 300",
+    "thumbnails": [
+      "/photos/35.png",
+      "/photos/36.png",
+      "/photos/37.png",
+      "/photos/38.png",
+      "/photos/39.png",
+      "/photos/40.png"
+    ]
+  },
+  {
+    "id": "shuttle-house-namba",
+    "lat": 34.6606,
+    "lng": 135.5008,
+    "date": "2026-06-29",
+    "title": "Shuttle House Osaka Namba",
+    "thumbnails": [
+      "/photos/41.png"
+    ]
+  },
+  {
+    "id": "animate-osaka-nipponbashi",
+    "lat": 34.6611,
+    "lng": 135.5048,
+    "date": "2026-06-29",
+    "title": "Animate Osaka Nipponbashi",
+    "thumbnails": [
+      "/photos/42.png"
+    ]
+  },
+  {
+    "id": "osaka-aquarium-kaiyukan",
+    "lat": 34.6545,
+    "lng": 135.4290,
+    "date": "2026-06-29",
+    "title": "Osaka Aquarium Kaiyukan",
+    "thumbnails": [
+      "/photos/43.png",
+      "/photos/44.png",
+      "/photos/45.png",
+      "/photos/46.png",
+      "/photos/47.png",
+      "/photos/48.png",
+      "/photos/49.png",
+      "/photos/50.png",
+      "/photos/51.png",
+      "/photos/52.png"
     ]
   }
 ]
