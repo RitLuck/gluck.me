@@ -9,7 +9,7 @@ const isNetlify = process.env.NETLIFY === 'true';
 // https://astro.build/config
 export default defineConfig({
     site: isNetlify
-        ? 'https://personal-blog-hosting.netlify.app'
+        ? 'https://girishluck.me'
         : 'https://RitLuck.github.io',
     base: isNetlify ? '/' : '/gluck.me',
     integrations: [mdx(), sitemap()],
