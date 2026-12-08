@@ -4,10 +4,14 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 
+const isNetlify = process.env.NETLIFY === 'true';
+
 // https://astro.build/config
 export default defineConfig({
-    site: 'https://RitLuck.github.io', // or 'https://<your-github-username>.github.io'
-    base: '/gluck.me',
+    site: isNetlify
+        ? 'https://personal-blog-hosting.netlify.app'
+        : 'https://RitLuck.github.io',
+    base: isNetlify ? '/' : '/gluck.me',
     integrations: [mdx(), sitemap()],
     fonts: [
         {
