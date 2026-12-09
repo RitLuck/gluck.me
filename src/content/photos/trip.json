@@ -350,7 +350,6 @@
       "/photos/90.png",
       "/photos/91.png",
       "/photos/92.png",
-      "/photos/93.png",
       "/photos/94.png",
       "/photos/95.png",
       "/photos/96.png",
@@ -422,6 +421,321 @@
       "/photos/108.png",
       "/photos/109.png",
       "/photos/110.png"
+    ]
+  },
+  {
+    "id": "hotel-gracery-shinjuku",
+    "lat": 35.6956,
+    "lng": 139.7020,
+    "date": "2026-07-08",
+    "title": "Hotel Gracery Shinjuku",
+    "thumbnails": [
+      "/photos/111.png",
+      "/photos/112.png",
+      "/photos/113.png",
+      "/photos/114.png"
+    ]
+  },
+  {
+    "id": "shogayaki-baka-akasaka",
+    "lat": 35.6766,
+    "lng": 139.7363,
+    "date": "2026-07-08",
+    "title": "Shogayaki BaKa Akasaka-Mitsuke",
+    "thumbnails": [
+      "/photos/115.png"
+    ]
+  },
+  {
+    "id": "hedwig-statue-akasaka",
+    "lat": 35.6734,
+    "lng": 139.7367,
+    "date": "2026-07-08",
+    "title": "Harry Potter Hedwig Statue, Akasaka",
+    "thumbnails": [
+      "/photos/116.png"
+    ]
+  },
+  {
+    "id": "harry-potter-cafe-akasaka",
+    "lat": 35.6736,
+    "lng": 139.7369,
+    "date": "2026-07-08",
+    "title": "Harry Potter Cafe Window, Akasaka",
+    "thumbnails": [
+      "/photos/117.png",
+      "/photos/118.png"
+    ]
+  },
+  {
+    "id": "akasaka-shiny-sign",
+    "lat": 35.6732,
+    "lng": 139.7361,
+    "date": "2026-07-08",
+    "title": "Akasaka Shiny Sign",
+    "thumbnails": [
+      "/photos/119.png"
+    ]
+  },
+  {
+    "id": "harry-potter-stairs-akasaka",
+    "lat": 35.6731,
+    "lng": 139.7364,
+    "date": "2026-07-08",
+    "title": "Harry Potter Stairs & Time Turner, Akasaka",
+    "thumbnails": [
+      "/photos/120.png",
+      "/photos/121.png",
+      "/photos/122.png"
+    ]
+  },
+  {
+    "id": "tbs-akasaka-act-theater",
+    "lat": 35.6728,
+    "lng": 139.7356,
+    "date": "2026-07-08",
+    "title": "TBS Akasaka ACT Theater",
+    "thumbnails": [
+      "/photos/123.png",
+      "/photos/124.png",
+      "/photos/125.png",
+      "/photos/126.png",
+      "/photos/127.png",
+      "/photos/128.png",
+      "/photos/136.png"
+    ]
+  },
+  {
+    "id": "harry-potter-shop-harajuku",
+    "lat": 35.6684,
+    "lng": 139.7056,
+    "date": "2026-07-08",
+    "title": "Harry Potter Shop Harajuku",
+    "thumbnails": [
+      "/photos/129.png",
+      "/photos/130.png",
+      "/photos/131.png",
+      "/photos/132.png",
+      "/photos/133.png",
+      "/photos/134.png",
+      "/photos/135.png"
+    ]
+  },
+  {
+    "id": "warner-bros-studio-tour-tokyo",
+    "lat": 35.7445,
+    "lng": 139.6462,
+    "date": "2026-07-09",
+    "title": "The Making of Harry Potter - Warner Bros. Studio Tour Tokyo",
+    "thumbnails": [
+      "/photos/137.png",
+      "/photos/138.png",
+      "/photos/139.png",
+      "/photos/140.png",
+      "/photos/141.png",
+      "/photos/142.png",
+      "/photos/143.png",
+      "/photos/144.png",
+      "/photos/145.png",
+      "/photos/146.png",
+      "/photos/147.png",
+      "/photos/148.png",
+      "/photos/149.png",
+      "/photos/150.png",
+      "/photos/151.png",
+      "/photos/152.png",
+      "/photos/153.png",
+      "/photos/154.png",
+      "/photos/155.png",
+      "/photos/156.png",
+      "/photos/157.png",
+      "/photos/158.png",
+      "/photos/159.png",
+      "/photos/160.png",
+      "/photos/161.png",
+      "/photos/162.png",
+      "/photos/163.png",
+      "/photos/164.png",
+      "/photos/165.png"
+    ]
+  },
+{
+    "id": "onitsuka-tiger-shinjuku",
+    "lat": 35.6917,
+    "lng": 139.7044,
+    "date": "2026-07-10",
+    "title": "Onitsuka Tiger Shinjuku",
+    "thumbnails": [
+      "/photos/166.png"
+    ]
+  },
+  {
+    "id": "tokyo-metropolitan-government-building",
+    "lat": 35.6896,
+    "lng": 139.6917,
+    "date": "2026-07-10",
+    "title": "Tokyo Metropolitan Government No.1 Building",
+    "thumbnails": [
+      "/photos/167.png"
+    ]
+  },
+  {
+    "id": "yodobashi-camera-multimedia-akiba",
+    "lat": 35.6987,
+    "lng": 139.7748,
+    "date": "2026-07-11",
+    "title": "Yodobashi Camera Multimedia Akiba",
+    "thumbnails": [
+      "/photos/168.png",
+      "/photos/169.png",
+      "/photos/170.png",
+      "/photos/171.png"
+    ]
+  },
+  {
+    "id": "animate-akihabara",
+    "lat": 35.7005,
+    "lng": 139.7718,
+    "date": "2026-07-12",
+    "title": "Animate Akihabara",
+    "thumbnails": [
+      "/photos/172.png",
+      "/photos/173.png"
+    ]
+  },
+  {
+    "id": "shibuya-crossing",
+    "lat": 35.6595,
+    "lng": 139.7004,
+    "date": "2026-07-13",
+    "title": "Shibuya Crossing",
+    "thumbnails": [
+      "/photos/174.png",
+      "/photos/175.png",
+      "/photos/176.png"
+    ]
+  },
+  {
+    "id": "adidas-brand-center-shibuya",
+    "lat": 35.6606,
+    "lng": 139.6997,
+    "date": "2026-07-13",
+    "title": "Adidas Brand Center Shibuya",
+    "thumbnails": [
+      "/photos/177.png"
+    ]
+  },
+  {
+    "id": "koen-dori-shibuya",
+    "lat": 35.6625,
+    "lng": 139.6995,
+    "date": "2026-07-13",
+    "title": "Koen Dori, Shibuya",
+    "thumbnails": [
+      "/photos/178.png"
+    ]
+  },
+  {
+    "id": "paolo-fromtokyo-vending-machine",
+    "lat": 35.6628,
+    "lng": 139.7003,
+    "date": "2026-07-13",
+    "title": "Paolo fromTOKYO Official Vending Machine",
+    "thumbnails": [
+      "/photos/179.png"
+    ]
+  },
+  {
+    "id": "ghibli-museum-cafe",
+    "lat": 35.6962,
+    "lng": 139.5704,
+    "date": "2026-07-15",
+    "title": "Ghibli Museum Cafe",
+    "thumbnails": [
+      "/photos/180.png",
+      "/photos/181.png",
+      "/photos/182.png",
+      "/photos/183.png",
+      "/photos/184.png",
+      "/photos/185.png"
+    ]
+  },
+  {
+    "id": "meiji-jingu",
+    "lat": 35.6764,
+    "lng": 139.6993,
+    "date": "2026-07-15",
+    "title": "Meiji Jingu",
+    "thumbnails": [
+      "/photos/186.png",
+      "/photos/187.png",
+      "/photos/188.png",
+      "/photos/189.png"
+    ]
+  },
+  {
+    "id": "todoroki-ravine-park",
+    "lat": 35.6052,
+    "lng": 139.6456,
+    "date": "2026-07-16",
+    "title": "Todoroki Ravine Park",
+    "thumbnails": [
+      "/photos/190.png",
+      "/photos/191.png",
+      "/photos/192.png",
+      "/photos/193.png"
+    ]
+  },
+  {
+    "id": "mugiwara-store-shibuya",
+    "lat": 35.6598,
+    "lng": 139.7010,
+    "date": "2026-07-16",
+    "title": "Mugiwara Store Shibuya",
+    "thumbnails": [
+      "/photos/194.png",
+      "/photos/195.png"
+    ]
+  },
+  {
+    "id": "akiba-info",
+    "lat": 35.6980,
+    "lng": 139.7720,
+    "date": "2026-07-17",
+    "title": "Akiba Info",
+    "thumbnails": [
+      "/photos/196.png",
+      "/photos/197.png",
+      "/photos/198.png",
+      "/photos/199.png"
+    ]
+  },
+  {
+    "id": "shibuya-modi",
+    "lat": 35.6615,
+    "lng": 139.7007,
+    "date": "2026-07-18",
+    "title": "Shibuya MODI",
+    "thumbnails": [
+      "/photos/200.png",
+      "/photos/201.png"
+    ]
+  },
+  {
+    "id": "tokyo-metropolitan-gymnasium",
+    "lat": 35.6796,
+    "lng": 139.7126,
+    "date": "2026-07-19",
+    "title": "Tokyo Metropolitan Gymnasium",
+    "thumbnails": [
+      "/photos/202.png",
+      "/photos/203.png",
+      "/photos/204.png",
+      "/photos/205.png",
+      "/photos/206.png",
+      "/photos/207.png",
+      "/photos/208.png",
+      "/photos/209.png"
     ]
   }
 ]
