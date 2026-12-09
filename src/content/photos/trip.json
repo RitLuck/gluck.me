@@ -32,7 +32,8 @@
       "/photos/15.png",
       "/photos/16.png",
       "/photos/17.png",
-      "/photos/18.png"
+      "/photos/18.png",
+      "/photos/19.png"
     ]
   },
   {
@@ -42,7 +43,6 @@
     "date": "2026-06-27",
     "title": "Osaka Castle",
     "thumbnails": [
-      "/photos/19.png",
       "/photos/20.png"
     ]
   },
@@ -166,6 +166,262 @@
       "/photos/50.png",
       "/photos/51.png",
       "/photos/52.png"
+    ]
+  },
+  {
+    "id": "jr-kyoto-station",
+    "lat": 34.9858,
+    "lng": 135.7588,
+    "date": "2026-06-30",
+    "title": "JR Kyoto Station",
+    "thumbnails": [
+      "/photos/53.png"
+    ]
+  },
+  {
+    "id": "kifune-shrine-torii",
+    "lat": 35.1206,
+    "lng": 135.7627,
+    "date": "2026-06-30",
+    "title": "Ichi-no-Torii, Kifune Shrine",
+    "thumbnails": [
+      "/photos/54.png"
+    ]
+  },
+  {
+    "id": "denbei-kibune",
+    "lat": 35.1194,
+    "lng": 135.7626,
+    "date": "2026-06-30",
+    "title": "Denbei, Kibune",
+    "thumbnails": [
+      "/photos/55.png",
+      "/photos/56.png",
+      "/photos/57.png",
+      "/photos/58.png",
+      "/photos/59.png",
+      "/photos/60.png",
+      "/photos/61.png",
+      "/photos/62.png",
+      "/photos/63.png",
+      "/photos/64.png",
+      "/photos/65.png"
+    ]
+  },
+  {
+    "id": "onyado-nono-kyotoshichijo",
+    "lat": 34.9896,
+    "lng": 135.7611,
+    "date": "2026-06-30",
+    "title": "Onyado Nono Kyotoshichijo",
+    "thumbnails": [
+      "/photos/66.png"
+    ]
+  },
+  {
+    "id": "kamo-river-noryo-yuka",
+    "lat": 35.0049,
+    "lng": 135.7713,
+    "date": "2026-06-30",
+    "title": "Kamo River Noryo-Yuka",
+    "thumbnails": [
+      "/photos/67.png"
+    ]
+  },
+  {
+    "id": "onyado-nono-breakfast",
+    "lat": 34.9896,
+    "lng": 135.7611,
+    "date": "2026-07-01",
+    "title": "Onyado Nono Kyotoshichijo",
+    "thumbnails": [
+      "/photos/68.png"
+    ]
+  },
+  {
+    "id": "yasui-kompiragu-shrine",
+    "lat": 35.0005,
+    "lng": 135.7747,
+    "date": "2026-07-01",
+    "title": "Yasui-kompiragu Shrine",
+    "thumbnails": [
+      "/photos/69.png",
+      "/photos/70.png",
+      "/photos/71.png"
+    ]
+  },
+  {
+    "id": "yasaka-shrine",
+    "lat": 35.0037,
+    "lng": 135.7785,
+    "date": "2026-07-01",
+    "title": "Yasaka Shrine",
+    "thumbnails": [
+      "/photos/72.png",
+      "/photos/73.png"
+    ]
+  },
+  {
+    "id": "tozando-gion-yasaka",
+    "lat": 35.0029,
+    "lng": 135.7777,
+    "date": "2026-07-01",
+    "title": "Tozando Gion-Yasaka Store",
+    "thumbnails": [
+      "/photos/74.png"
+    ]
+  },
+  {
+    "id": "nintendo-museum-kyoto",
+    "lat": 34.8929,
+    "lng": 135.7842,
+    "date": "2026-07-01",
+    "title": "Nintendo Museum, Kyoto",
+    "thumbnails": [
+      "/photos/75.png",
+      "/photos/76.png",
+      "/photos/77.png"
+    ]
+  },
+  {
+    "id": "apa-hotel-namba-ekimae-tower",
+    "lat": 34.6656,
+    "lng": 135.4979,
+    "date": "2026-07-02",
+    "title": "APA Hotel & Resort Osaka Namba Ekimae Tower",
+    "thumbnails": [
+      "/photos/78.png"
+    ]
+  },
+  {
+    "id": "dotonbori-bridge",
+    "lat": 34.6688,
+    "lng": 135.5003,
+    "date": "2026-07-02",
+    "title": "Dotonbori Bridge",
+    "thumbnails": [
+      "/photos/79.png"
+    ]
+  },
+  {
+    "id": "shin-osaka-station",
+    "lat": 34.7335,
+    "lng": 135.5003,
+    "date": "2026-07-04",
+    "title": "Shin-Osaka Station",
+    "thumbnails": [
+      "/photos/80.png",
+      "/photos/81.png"
+    ]
+  },
+  {
+    "id": "shinjuku-prince-hotel",
+    "lat": 35.6946,
+    "lng": 139.7005,
+    "date": "2026-07-04",
+    "title": "Shinjuku Prince Hotel",
+    "thumbnails": [
+      "/photos/82.png",
+      "/photos/83.png",
+      "/photos/84.png",
+      "/photos/85.png"
+    ]
+  },
+  {
+    "id": "ichiran-shinjuku-kabukicho",
+    "lat": 35.6945,
+    "lng": 139.7019,
+    "date": "2026-07-04",
+    "title": "ICHIRAN Shinjuku Kabukicho",
+    "thumbnails": [
+      "/photos/86.png",
+      "/photos/87.png"
+    ]
+  },
+  {
+    "id": "nissan-stadium-yokohama",
+    "lat": 35.5099,
+    "lng": 139.6063,
+    "date": "2026-07-05",
+    "title": "Nissan Stadium, Yokohama",
+    "thumbnails": [
+      "/photos/88.png",
+      "/photos/89.png",
+      "/photos/90.png",
+      "/photos/91.png",
+      "/photos/92.png",
+      "/photos/93.png",
+      "/photos/94.png",
+      "/photos/95.png",
+      "/photos/96.png",
+      "/photos/97.png"
+    ]
+  },
+  {
+    "id": "ueno-okachimachi-station",
+    "lat": 35.7077,
+    "lng": 139.7745,
+    "date": "2026-07-06",
+    "title": "Ueno-okachimachi Station",
+    "thumbnails": [
+      "/photos/98.png"
+    ]
+  },
+  {
+    "id": "asakusa-station",
+    "lat": 35.7107,
+    "lng": 139.7977,
+    "date": "2026-07-06",
+    "title": "Asakusa Station",
+    "thumbnails": [
+      "/photos/99.png"
+    ]
+  },
+  {
+    "id": "kappabashi-dougu-street",
+    "lat": 35.7145,
+    "lng": 139.7888,
+    "date": "2026-07-06",
+    "title": "Kappabashi Dougu Street",
+    "thumbnails": [
+      "/photos/100.png"
+    ]
+  },
+  {
+    "id": "senso-ji",
+    "lat": 35.7148,
+    "lng": 139.7967,
+    "date": "2026-07-06",
+    "title": "Sensō-ji",
+    "thumbnails": [
+      "/photos/101.png",
+      "/photos/102.png",
+      "/photos/104.png",
+      "/photos/105.png",
+      "/photos/106.png",
+      "/photos/107.png"
+    ]
+  },
+  {
+    "id": "azuma-bridge",
+    "lat": 35.7104,
+    "lng": 139.8000,
+    "date": "2026-07-06",
+    "title": "Azuma Bridge",
+    "thumbnails": [
+      "/photos/103.png"
+    ]
+  },
+  {
+    "id": "miyashita-park-shibuya",
+    "lat": 35.6619,
+    "lng": 139.7016,
+    "date": "2026-07-07",
+    "title": "MIYASHITA PARK, Shibuya",
+    "thumbnails": [
+      "/photos/108.png",
+      "/photos/109.png",
+      "/photos/110.png"
     ]
   }
 ]
