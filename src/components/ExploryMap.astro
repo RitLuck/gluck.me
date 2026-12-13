@@ -10,9 +10,22 @@ interface Props {
 }
 
 const { photosData } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const homeHref = base || '/';
 ---
 
 <div id="explory-map"></div>
+
+<!-- Terminal HUD -->
+<div class="explory-hud" role="region" aria-label="Map controls">
+  <a href={homeHref} class="hud-link" title="Back to home">&lt; cd ~</a>
+  <span class="hud-sep">|</span>
+  <span id="hud-stats" class="hud-stats"></span>
+  <span class="hud-sep">|</span>
+  <button id="toggle-routes" class="hud-toggle active" type="button" aria-pressed="true">
+    routes: <span id="routes-state">on</span>
+  </button>
+</div>
 
 <!-- Full-size Photo Lightbox -->
 <div id="explory-lightbox" class="lightbox-overlay" aria-hidden="true">
@@ -35,6 +48,48 @@ const { photosData } = Astro.props;
   import 'leaflet.markercluster';
   import 'leaflet.markercluster/dist/MarkerCluster.css';
 
+  // Haversine distance in km
+  function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+    const toRad = (deg: number) => (deg * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  // Generate smooth northward-bowing quadratic Bezier arc between two [lat, lng] points
+  function createFlightArc(
+    start: [number, number],
+    end: [number, number],
+    curvature = 0.18,
+    steps = 48
+  ): [number, number][] {
+    const [lat1, lng1] = start;
+    const [lat2, lng2] = end;
+    const midLat = (lat1 + lat2) / 2;
+    const midLng = (lng1 + lng2) / 2;
+    const dLat = lat2 - lat1;
+    const dLng = lng2 - lng1;
+
+    // Perpendicular offset bowed consistently northward
+    const dir = dLng >= 0 ? 1 : -1;
+    const ctrlLat = midLat + dir * dLng * curvature;
+    const ctrlLng = midLng - dir * dLat * curvature;
+
+    const points: [number, number][] = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const oneMinusT = 1 - t;
+      const lat = oneMinusT * oneMinusT * lat1 + 2 * oneMinusT * t * ctrlLat + t * t * lat2;
+      const lng = oneMinusT * oneMinusT * lng1 + 2 * oneMinusT * t * ctrlLng + t * t * lng2;
+      points.push([lat, lng]);
+    }
+    return points;
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const data = (window as any).__PHOTOS_DATA__ || [];
     const cartoKey = import.meta.env.PUBLIC_CARTO_KEY;
@@ -42,13 +97,18 @@ const { photosData } = Astro.props;
       ? `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=${cartoKey}`
       : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
 
+    const MRU_HUB: [number, number] = [-20.4302, 57.6836];
+
     const map = L.map('explory-map', {
-      zoomControl: true,
+      zoomControl: false,
       minZoom: 2
-    }).setView([25.0, 120.0], 4);
+    }).setView([10.0, 95.0], 3);
+
+    L.control.zoom({ position: 'bottomleft' }).addTo(map);
 
     L.tileLayer(tileUrl, {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
       subdomains: 'abcd',
       maxZoom: 20
     }).addTo(map);
@@ -57,6 +117,103 @@ const { photosData } = Astro.props;
       map.invalidateSize();
     }, 100);
 
+    // --- Flight Arcs Layer (MRU -> Regional Destination Hubs) ---
+    const flightRoutesLayer = L.layerGroup();
+    const regionClusters: Array<{ lat: number; lng: number; points: Array<[number, number]> }> = [];
+
+    data.forEach((item: any) => {
+      // Skip pins in Mauritius itself (< 80 km from SSR Airport)
+      if (distanceKm(MRU_HUB[0], MRU_HUB[1], item.lat, item.lng) < 80) return;
+
+      const existing = regionClusters.find(
+        (c) => distanceKm(c.lat, c.lng, item.lat, item.lng) < 350
+      );
+      if (existing) {
+        existing.points.push([item.lat, item.lng]);
+      } else {
+        regionClusters.push({
+          lat: item.lat,
+          lng: item.lng,
+          points: [[item.lat, item.lng]]
+        });
+      }
+    });
+
+    regionClusters.forEach((cluster) => {
+      // Snap arc endpoint to the actual pin closest to the region's center
+      const avgLat = cluster.points.reduce((s, p) => s + p[0], 0) / cluster.points.length;
+      const avgLng = cluster.points.reduce((s, p) => s + p[1], 0) / cluster.points.length;
+      let target = cluster.points[0];
+      let bestDist = Infinity;
+
+      cluster.points.forEach((pt) => {
+        const d = distanceKm(avgLat, avgLng, pt[0], pt[1]);
+        if (d < bestDist) {
+          bestDist = d;
+          target = pt;
+        }
+      });
+
+      const arcPoints = createFlightArc(MRU_HUB, target);
+
+      L.polyline(arcPoints, {
+        color: '#818cf8',
+        weight: 1.75,
+        opacity: 0.55,
+        dashArray: '5, 7',
+        lineCap: 'round',
+        interactive: false
+      }).addTo(flightRoutesLayer);
+    });
+
+    // Subtle pulsing home marker at SSR Airport (MRU)
+    const hubIcon = L.divIcon({
+      html: `<div class="mru-hub-dot" title="MRU · SSR International Airport"></div>`,
+      className: 'mru-hub-wrap',
+      iconSize: L.point(16, 16),
+      iconAnchor: [8, 8]
+    });
+
+    L.marker(MRU_HUB, { icon: hubIcon, interactive: true })
+      .bindTooltip('MRU · SSR International Airport (Home Hub)', {
+        direction: 'top',
+        offset: [0, -8],
+        className: 'explory-hub-tooltip'
+      })
+      .addTo(flightRoutesLayer);
+
+    flightRoutesLayer.addTo(map);
+
+    // Populate HUD stats & wire routes toggle
+    const totalAllPhotos = data.reduce(
+      (sum: number, item: any) => sum + (item.thumbnails?.length || 0),
+      0
+    );
+    const hudStats = document.getElementById('hud-stats');
+    if (hudStats) {
+      hudStats.textContent = `${totalAllPhotos} photos · ${regionClusters.length} routes`;
+    }
+
+    const toggleBtn = document.getElementById('toggle-routes');
+    const routesState = document.getElementById('routes-state');
+    let routesVisible = true;
+
+    toggleBtn?.addEventListener('click', () => {
+      routesVisible = !routesVisible;
+      if (routesVisible) {
+        flightRoutesLayer.addTo(map);
+        toggleBtn.classList.add('active');
+        toggleBtn.setAttribute('aria-pressed', 'true');
+        if (routesState) routesState.textContent = 'on';
+      } else {
+        map.removeLayer(flightRoutesLayer);
+        toggleBtn.classList.remove('active');
+        toggleBtn.setAttribute('aria-pressed', 'false');
+        if (routesState) routesState.textContent = 'off';
+      }
+    });
+
+    // --- Photo Markers & Clusters ---
     const markers = (L as any).markerClusterGroup({
       showCoverageOnHover: false,
       maxClusterRadius: 50,
@@ -81,7 +238,6 @@ const { photosData } = Astro.props;
       const displayPhotos = totalPhotos > 6 ? item.thumbnails.slice(0, 5) : item.thumbnails;
       const extraCount = totalPhotos > 6 ? totalPhotos - 5 : 0;
 
-      // Adapt grid layout to photo count
       const gridLayoutClass =
         totalPhotos === 1 ? 'grid-single' : totalPhotos === 2 ? 'grid-double' : 'grid-multi';
 
@@ -156,7 +312,7 @@ const { photosData } = Astro.props;
 
     const bounds = markers.getBounds();
     if (bounds.isValid()) {
-      map.fitBounds(bounds, { padding: [50, 50], maxZoom: 12 });
+      map.fitBounds(bounds, { padding: [55, 55], maxZoom: 12 });
     }
 
     // --- Lightbox Logic ---
@@ -248,6 +404,157 @@ const { photosData } = Astro.props;
     z-index: 1;
   }
 
+  /* --- Terminal HUD --- */
+  .explory-hud {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0.85rem;
+    background: rgba(20, 21, 26, 0.86);
+    backdrop-filter: blur(8px);
+    border: 1px solid #2e2e35;
+    border-radius: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  }
+
+  .hud-link {
+    color: #818cf8;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.15s ease;
+  }
+
+  .hud-link:hover {
+    color: #a5b4fc;
+  }
+
+  .hud-sep {
+    color: #3f3f46;
+    user-select: none;
+  }
+
+  .hud-stats {
+    color: #a1a1aa;
+    white-space: nowrap;
+  }
+
+  .hud-toggle {
+    background: #27272f;
+    border: 1px solid #383842;
+    color: #a1a1aa;
+    font-family: inherit;
+    font-size: 0.78rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .hud-toggle:hover {
+    border-color: #818cf8;
+    color: #ffffff;
+  }
+
+  .hud-toggle.active {
+    background: rgba(129, 140, 248, 0.16);
+    border-color: rgba(129, 140, 248, 0.55);
+    color: #c7d2fe;
+  }
+
+  @media (max-width: 520px) {
+    .explory-hud {
+      top: 0.75rem;
+      left: 0.75rem;
+      right: 0.75rem;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      padding: 0.45rem 0.65rem;
+    }
+
+    .hud-stats {
+      display: none;
+    }
+  }
+
+  /* --- Dark Leaflet Zoom Controls --- */
+  .leaflet-control-zoom {
+    border: 1px solid #2e2e35 !important;
+    border-radius: 10px !important;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  .leaflet-control-zoom a {
+    background: rgba(20, 21, 26, 0.88) !important;
+    color: #e4e4e7 !important;
+    border-bottom: 1px solid #2e2e35 !important;
+    width: 32px !important;
+    height: 32px !important;
+    line-height: 30px !important;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .leaflet-control-zoom a:last-child {
+    border-bottom: none !important;
+  }
+
+  .leaflet-control-zoom a:hover {
+    background: #2b314e !important;
+    color: #818cf8 !important;
+  }
+
+  /* --- MRU Home Hub Marker & Tooltip --- */
+  .mru-hub-wrap {
+    background: transparent;
+  }
+
+  .mru-hub-dot {
+    width: 12px;
+    height: 12px;
+    margin: 2px;
+    border-radius: 50%;
+    background: #818cf8;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.35);
+    animation: mru-pulse 2.4s infinite ease-out;
+  }
+
+  @keyframes mru-pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(129, 140, 248, 0.65);
+    }
+    70% {
+      box-shadow: 0 0 0 12px rgba(129, 140, 248, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(129, 140, 248, 0);
+    }
+  }
+
+  .explory-hub-tooltip {
+    background: #1d1d21 !important;
+    color: #e4e4e7 !important;
+    border: 1px solid #2e2e35 !important;
+    border-radius: 6px !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    padding: 4px 8px !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  .explory-hub-tooltip::before {
+    border-top-color: #2e2e35 !important;
+  }
+
+  /* --- Location Popup Cards --- */
   .explory-custom-popup .leaflet-popup-content-wrapper {
     background: #1d1d21;
     color: #f4f4f5;
@@ -303,7 +610,6 @@ const { photosData } = Astro.props;
     gap: 8px;
   }
 
-  /* 1 photo: full-width hero thumbnail */
   .card-grid.grid-single {
     grid-template-columns: 1fr;
   }
@@ -312,7 +618,6 @@ const { photosData } = Astro.props;
     height: 210px;
   }
 
-  /* 2 photos: 50/50 split */
   .card-grid.grid-double {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -321,7 +626,6 @@ const { photosData } = Astro.props;
     height: 140px;
   }
 
-  /* 3+ photos: 3-column grid */
   .card-grid.grid-multi {
     grid-template-columns: repeat(3, 1fr);
   }
