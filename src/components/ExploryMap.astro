@@ -45,7 +45,7 @@ const { photosData } = Astro.props;
     const map = L.map('explory-map', {
       zoomControl: true,
       minZoom: 2
-    }).setView([35.3060, 139.4827], 6);
+    }).setView([25.0, 120.0], 4);
 
     L.tileLayer(tileUrl, {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
@@ -78,8 +78,8 @@ const { photosData } = Astro.props;
 
     data.forEach((item: any, locIndex: number) => {
       const totalPhotos = item.thumbnails.length;
-      const displayPhotos = item.thumbnails.slice(0, 6);
-      const extraCount = totalPhotos > 6 ? totalPhotos - 6 : 0;
+      const displayPhotos = totalPhotos > 6 ? item.thumbnails.slice(0, 5) : item.thumbnails;
+      const extraCount = totalPhotos > 6 ? totalPhotos - 5 : 0;
 
       // Adapt grid layout to photo count
       const gridLayoutClass =
@@ -102,6 +102,9 @@ const { photosData } = Astro.props;
         year: 'numeric'
       });
 
+      const latDir = item.lat >= 0 ? 'N' : 'S';
+      const lngDir = item.lng >= 0 ? 'E' : 'W';
+
       const popupContent = `
         <div class="explory-card">
           <div class="card-header">
@@ -119,7 +122,7 @@ const { photosData } = Astro.props;
             ${
               extraCount > 0
                 ? `
-              <div class="more-tile" data-loc="${locIndex}" data-idx="6">
+              <div class="more-tile" data-loc="${locIndex}" data-idx="5">
                 <span class="more-num">+${extraCount}</span>
                 <span class="more-text">More</span>
               </div>
@@ -131,7 +134,7 @@ const { photosData } = Astro.props;
           <div class="card-footer">
             <div class="footer-row">
               <span class="icon">🎯</span>
-              <span>${item.lat.toFixed(4)}°N, ${item.lng.toFixed(4)}°E</span>
+              <span>${Math.abs(item.lat).toFixed(4)}°${latDir}, ${Math.abs(item.lng).toFixed(4)}°${lngDir}</span>
             </div>
             <div class="footer-row">
               <span class="icon">🗓️</span>
@@ -150,6 +153,11 @@ const { photosData } = Astro.props;
     });
 
     map.addLayer(markers);
+
+    const bounds = markers.getBounds();
+    if (bounds.isValid()) {
+      map.fitBounds(bounds, { padding: [50, 50], maxZoom: 12 });
+    }
 
     // --- Lightbox Logic ---
     const lightbox = document.getElementById('explory-lightbox');

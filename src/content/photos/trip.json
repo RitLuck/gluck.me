@@ -737,5 +737,478 @@
       "/photos/japan/208.png",
       "/photos/japan/209.png"
     ]
+  },
+{
+    "id": "mauritius-le-nord-aerial",
+    "lat": -20.1650,
+    "lng": 57.5800,
+    "date": "2025-03-26",
+    "title": "Northern Mountains (Le Nord), Mauritius",
+    "thumbnails": [
+      "/photos/thailand/01.png"
+    ]
+  },
+  {
+    "id": "suvarnabhumi-airport-arrival",
+    "lat": 13.6900,
+    "lng": 100.7501,
+    "date": "2025-03-27",
+    "title": "Suvarnabhumi Airport, Bangkok",
+    "thumbnails": [
+      "/photos/thailand/02.png"
+    ]
+  },
+  {
+    "id": "pattaya-beach",
+    "lat": 12.9357,
+    "lng": 100.8836,
+    "date": "2025-03-27",
+    "title": "Pattaya Beach",
+    "thumbnails": [
+      "/photos/thailand/03.png"
+    ]
+  },
+  {
+    "id": "sabai-sabana-hotel-pattaya",
+    "lat": 12.9445,
+    "lng": 100.8867,
+    "date": "2025-03-27",
+    "title": "Sabai Sabana Hotel, Pattaya",
+    "thumbnails": [
+      "/photos/thailand/04.png",
+      "/photos/thailand/13.png",
+      "/photos/thailand/14.png"
+    ]
+  },
+  {
+    "id": "pattaya-thai-balm",
+    "lat": 12.9345,
+    "lng": 100.8855,
+    "date": "2025-03-27",
+    "title": "Pattaya, Chon Buri",
+    "thumbnails": [
+      "/photos/thailand/05.png"
+    ]
+  },
+  {
+    "id": "terminal-21-pattaya",
+    "lat": 12.9499,
+    "lng": 100.8886,
+    "date": "2025-03-27",
+    "title": "Terminal 21 Pattaya",
+    "thumbnails": [
+      "/photos/thailand/06.png",
+      "/photos/thailand/07.png",
+      "/photos/thailand/08.png"
+    ]
+  },
+  {
+    "id": "runway-market-pattaya",
+    "lat": 12.9317,
+    "lng": 100.8842,
+    "date": "2025-03-27",
+    "title": "Runway Market, Pattaya",
+    "thumbnails": [
+      "/photos/thailand/09.png",
+      "/photos/thailand/10.png",
+      "/photos/thailand/11.png",
+      "/photos/thailand/12.png"
+    ]
+  },
+  {
+    "id": "sanctuary-of-truth-pattaya",
+    "lat": 12.9727,
+    "lng": 100.8888,
+    "date": "2025-03-28",
+    "title": "The Sanctuary of Truth Museum",
+    "thumbnails": [
+      "/photos/thailand/15.png",
+      "/photos/thailand/16.png",
+      "/photos/thailand/17.png",
+      "/photos/thailand/18.png"
+    ]
+  },
+  {
+    "id": "pattaya-walking-street",
+    "lat": 12.9265,
+    "lng": 100.8732,
+    "date": "2025-03-28",
+    "title": "Pattaya Walking Street",
+    "thumbnails": [
+      "/photos/thailand/19.png",
+      "/photos/thailand/20.png",
+      "/photos/thailand/21.png"
+    ]
+  },
+  {
+    "id": "mini-siam-pattaya",
+    "lat": 12.9553,
+    "lng": 100.9087,
+    "date": "2025-03-28",
+    "title": "Mini Siam, Pattaya",
+    "thumbnails": [
+      "/photos/thailand/23.png",
+      "/photos/thailand/24.png",
+      "/photos/thailand/25.png",
+      "/photos/thailand/26.png",
+      "/photos/thailand/27.png",
+      "/photos/thailand/28.png",
+      "/photos/thailand/29.png",
+      "/photos/thailand/30.png",
+      "/photos/thailand/31.png",
+      "/photos/thailand/32.png",
+      "/photos/thailand/33.png",
+      "/photos/thailand/34.png",
+      "/photos/thailand/35.png"
+    ]
+  },
+  {
+    "id": "top-charoen-optical-jomtien",
+    "lat": 12.8936,
+    "lng": 100.8733,
+    "date": "2025-03-29",
+    "title": "Top Charoen Optical, Jomtien Soi 6",
+    "thumbnails": [
+      "/photos/thailand/22.png"
+    ]
+  },
+  {
+    "id": "jomtien-night-market",
+    "lat": 12.8902,
+    "lng": 100.8763,
+    "date": "2025-03-29",
+    "title": "Jomtien Night Market",
+    "thumbnails": [
+      "/photos/thailand/36.png",
+      "/photos/thailand/37.png",
+      "/photos/thailand/38.png"
+    ]
+  },
+  {
+    "id": "pattaya-city-bang-lamung",
+    "lat": 12.9236,
+    "lng": 100.8825,
+    "date": "2025-03-30",
+    "title": "Pattaya City, Bang Lamung",
+    "thumbnails": [
+      "/photos/thailand/39.png"
+    ]
+  },
+  {
+    "id": "ripleys-believe-it-or-not-pattaya",
+    "lat": 12.9288,
+    "lng": 100.8794,
+    "date": "2025-03-30",
+    "title": "Ripley's Believe It or Not! Pattaya",
+    "thumbnails": [
+      "/photos/thailand/40.png",
+      "/photos/thailand/41.png",
+      "/photos/thailand/42.png",
+      "/photos/thailand/43.png",
+      "/photos/thailand/44.png",
+      "/photos/thailand/45.png",
+      "/photos/thailand/46.png",
+      "/photos/thailand/47.png",
+      "/photos/thailand/48.png",
+      "/photos/thailand/49.png",
+      "/photos/thailand/50.png"
+    ]
+  },
+  {
+    "id": "ocean-sky-pattaya",
+    "lat": 12.9242,
+    "lng": 100.8635,
+    "date": "2025-03-30",
+    "title": "Ocean Sky Pattaya",
+    "thumbnails": [
+      "/photos/thailand/51.png",
+      "/photos/thailand/52.png",
+      "/photos/thailand/53.png",
+      "/photos/thailand/54.png"
+    ]
+  },
+  {
+    "id": "tha-phae-gate-mar-31",
+    "lat": 18.7877,
+    "lng": 98.9935,
+    "date": "2025-03-31",
+    "title": "Tha Phae Gate, Chiang Mai",
+    "thumbnails": [
+      "/photos/thailand/55.png"
+    ]
+  },
+  {
+    "id": "mueang-chiang-mai-mar-31",
+    "lat": 18.7883,
+    "lng": 98.9853,
+    "date": "2025-03-31",
+    "title": "Mueang Chiang Mai",
+    "thumbnails": [
+      "/photos/thailand/56.png",
+      "/photos/thailand/57.png"
+    ]
+  },
+  {
+    "id": "tha-phae-gate-apr-01",
+    "lat": 18.7877,
+    "lng": 98.9935,
+    "date": "2025-04-01",
+    "title": "Tha Phae Gate, Chiang Mai",
+    "thumbnails": [
+      "/photos/thailand/58.png"
+    ]
+  },
+  {
+    "id": "buatong-waterfall-chiang-mai",
+    "lat": 19.0706,
+    "lng": 99.0792,
+    "date": "2025-04-01",
+    "title": "Buatong Waterfall-Chet Si Fountain National Park",
+    "thumbnails": [
+      "/photos/thailand/59.png",
+      "/photos/thailand/60.png",
+      "/photos/thailand/61.png",
+      "/photos/thailand/62.png",
+      "/photos/thailand/63.png",
+      "/photos/thailand/64.png"
+    ]
+  },
+  {
+    "id": "bamboo-rafting-panda-tour",
+    "lat": 19.1235,
+    "lng": 98.8842,
+    "date": "2025-04-01",
+    "title": "Bamboo Rafting (Panda Tour), Mae Taeng",
+    "thumbnails": [
+      "/photos/thailand/65.png",
+      "/photos/thailand/66.png",
+      "/photos/thailand/67.png",
+      "/photos/thailand/68.png",
+      "/photos/thailand/69.png",
+      "/photos/thailand/75.png"
+    ]
+  },
+  {
+    "id": "kuet-chang-mae-taeng",
+    "lat": 19.1245,
+    "lng": 98.8915,
+    "date": "2025-04-01",
+    "title": "Kuet Chang, Mae Taeng",
+    "thumbnails": [
+      "/photos/thailand/70.png"
+    ]
+  },
+  {
+    "id": "new-elephant-home-chiang-mai",
+    "lat": 19.1189,
+    "lng": 98.8768,
+    "date": "2025-04-01",
+    "title": "New Elephant Home, Mae Taeng",
+    "thumbnails": [
+      "/photos/thailand/71.png",
+      "/photos/thailand/72.png",
+      "/photos/thailand/73.png",
+      "/photos/thailand/74.png",
+      "/photos/thailand/76.png",
+      "/photos/thailand/77.png",
+      "/photos/thailand/78.png",
+      "/photos/thailand/79.png",
+      "/photos/thailand/80.png"
+    ]
+  },
+  {
+    "id": "chiang-mai-night-bazaar",
+    "lat": 18.7853,
+    "lng": 99.0003,
+    "date": "2025-04-01",
+    "title": "Chiang Mai Night Bazaar",
+    "thumbnails": [
+      "/photos/thailand/81.png",
+      "/photos/thailand/82.png"
+    ]
+  },
+  {
+    "id": "mueang-chiang-mai-apr-01",
+    "lat": 18.7883,
+    "lng": 98.9853,
+    "date": "2025-04-01",
+    "title": "Mueang Chiang Mai",
+    "thumbnails": [
+      "/photos/thailand/83.png",
+      "/photos/thailand/84.png"
+    ]
+  },
+  {
+    "id": "zabb-e-lee-cooking-school",
+    "lat": 18.8824,
+    "lng": 99.0185,
+    "date": "2025-04-02",
+    "title": "Zabb E Lee Thai Cooking School & Organic Farm",
+    "thumbnails": [
+      "/photos/thailand/85.png",
+      "/photos/thailand/86.png",
+      "/photos/thailand/87.png",
+      "/photos/thailand/88.png",
+      "/photos/thailand/89.png",
+      "/photos/thailand/90.png"
+    ]
+  },
+  {
+    "id": "khao-soi-lung-prakit-kad-kom",
+    "lat": 18.7797,
+    "lng": 98.9896,
+    "date": "2025-04-02",
+    "title": "Khao Soi Lung Prakit Kad Kom",
+    "thumbnails": [
+      "/photos/thailand/91.png",
+      "/photos/thailand/92.png"
+    ]
+  },
+  {
+    "id": "wat-rong-khun-chiang-rai",
+    "lat": 19.8242,
+    "lng": 99.7632,
+    "date": "2025-04-03",
+    "title": "Wat Rong Khun (White Temple)",
+    "thumbnails": [
+      "/photos/thailand/93.png",
+      "/photos/thailand/94.png",
+      "/photos/thailand/95.png",
+      "/photos/thailand/96.png",
+      "/photos/thailand/97.png",
+      "/photos/thailand/98.png",
+      "/photos/thailand/99.png",
+      "/photos/thailand/100.png"
+    ]
+  },
+  {
+    "id": "wat-rong-suea-ten-blue-temple",
+    "lat": 19.9234,
+    "lng": 99.8419,
+    "date": "2025-04-03",
+    "title": "Wat Rong Suea Ten (Blue Temple)",
+    "thumbnails": [
+      "/photos/thailand/101.png",
+      "/photos/thailand/102.png",
+      "/photos/thailand/103.png",
+      "/photos/thailand/104.png",
+      "/photos/thailand/105.png",
+      "/photos/thailand/106.png",
+      "/photos/thailand/107.png"
+    ]
+  },
+  {
+    "id": "baan-dam-museum-chiang-rai",
+    "lat": 19.9918,
+    "lng": 99.8606,
+    "date": "2025-04-04",
+    "title": "Baan Dam Museum (Black House)",
+    "thumbnails": [
+      "/photos/thailand/108.png",
+      "/photos/thailand/109.png",
+      "/photos/thailand/110.png",
+      "/photos/thailand/111.png",
+      "/photos/thailand/112.png",
+      "/photos/thailand/113.png"
+    ]
+  },
+  {
+    "id": "chatuchak-weekend-market",
+    "lat": 13.7999,
+    "lng": 100.5504,
+    "date": "2025-04-05",
+    "title": "Chatuchak Weekend Market, Bangkok",
+    "thumbnails": [
+      "/photos/thailand/114.png"
+    ]
+  },
+  {
+    "id": "hotel-manhattan-sukhumvit",
+    "lat": 13.7393,
+    "lng": 100.5583,
+    "date": "2025-04-05",
+    "title": "Hotel Manhattan Sukhumvit Bangkok",
+    "thumbnails": [
+      "/photos/thailand/115.png"
+    ]
+  },
+  {
+    "id": "sugar-club-bangkok",
+    "lat": 13.7418,
+    "lng": 100.5554,
+    "date": "2025-04-05",
+    "title": "Sugar Club Bangkok",
+    "thumbnails": [
+      "/photos/thailand/116.png"
+    ]
+  },
+  {
+    "id": "mbk-center-bangkok",
+    "lat": 13.7448,
+    "lng": 100.5299,
+    "date": "2025-04-06",
+    "title": "MBK Center, Bangkok",
+    "thumbnails": [
+      "/photos/thailand/117.png",
+      "/photos/thailand/118.png",
+      "/photos/thailand/119.png",
+      "/photos/thailand/120.png",
+      "/photos/thailand/121.png",
+      "/photos/thailand/122.png",
+      "/photos/thailand/123.png",
+      "/photos/thailand/124.png",
+      "/photos/thailand/125.png",
+      "/photos/thailand/126.png"
+    ]
+  },
+  {
+    "id": "pepitos-paradise-apr-06",
+    "lat": 13.7415,
+    "lng": 100.5556,
+    "date": "2025-04-06",
+    "title": "Pepito's Paradise, Bangkok",
+    "thumbnails": [
+      "/photos/thailand/127.png"
+    ]
+  },
+  {
+    "id": "terminal-21-asok-bangkok",
+    "lat": 13.7377,
+    "lng": 100.5603,
+    "date": "2025-04-07",
+    "title": "Terminal 21 Asok, Bangkok",
+    "thumbnails": [
+      "/photos/thailand/128.png"
+    ]
+  },
+  {
+    "id": "bella-beauty-vibes-bangkok",
+    "lat": 13.7410,
+    "lng": 100.5565,
+    "date": "2025-04-09",
+    "title": "Bella Beauty Vibes, Bangkok",
+    "thumbnails": [
+      "/photos/thailand/129.png"
+    ]
+  },
+  {
+    "id": "pepitos-paradise-apr-09",
+    "lat": 13.7415,
+    "lng": 100.5556,
+    "date": "2025-04-09",
+    "title": "Pepito's Paradise, Bangkok",
+    "thumbnails": [
+      "/photos/thailand/130.png"
+    ]
+  },
+  {
+    "id": "suvarnabhumi-airport-departure",
+    "lat": 13.6900,
+    "lng": 100.7501,
+    "date": "2025-04-10",
+    "title": "Suvarnabhumi Airport, Bangkok",
+    "thumbnails": [
+      "/photos/thailand/131.png"
+    ]
   }
 ]
