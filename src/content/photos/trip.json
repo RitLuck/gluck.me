@@ -1597,5 +1597,329 @@
     "thumbnails": [
       "/photos/malaysia/62.png"
     ]
+  },
+  {
+    "id": "roland-garros-airport-reunion",
+    "lat": -20.8871,
+    "lng": 55.5103,
+    "date": "2026-01-01",
+    "title": "Roland Garros Airport, Réunion",
+    "thumbnails": [
+      "/photos/reunion/01.png"
+    ]
+  },
+  {
+    "id": "saint-denis-reunion-1",
+    "lat": -20.8789,
+    "lng": 55.4481,
+    "date": "2026-01-01",
+    "title": "Saint-Denis, Réunion",
+    "thumbnails": [
+      "/photos/reunion/02.png",
+      "/photos/reunion/03.png",
+      "/photos/reunion/04.png"
+    ]
+  },
+  {
+    "id": "roland-garros-statue-saint-denis",
+    "lat": -20.8732,
+    "lng": 55.4475,
+    "date": "2026-01-01",
+    "title": "Statue of Roland Garros, Le Barachois",
+    "thumbnails": [
+      "/photos/reunion/05.png"
+    ]
+  },
+  {
+    "id": "radisson-hotel-saint-denis",
+    "lat": -20.8753,
+    "lng": 55.4470,
+    "date": "2026-01-01",
+    "title": "Radisson Hotel Saint-Denis, La Réunion",
+    "thumbnails": [
+      "/photos/reunion/06.png",
+      "/photos/reunion/07.png"
+    ]
+  },
+  {
+    "id": "boulodrome-du-barachois",
+    "lat": -20.8736,
+    "lng": 55.4482,
+    "date": "2026-01-01",
+    "title": "Boulodrome du Barachois, Saint-Denis",
+    "thumbnails": [
+      "/photos/reunion/08.png",
+      "/photos/reunion/09.png"
+    ]
+  },
+  {
+    "id": "gaijin-restaurant-reunion",
+    "lat": -20.8803,
+    "lng": 55.4502,
+    "date": "2026-01-01",
+    "title": "Gaijin Restaurant, Saint-Denis",
+    "thumbnails": [
+      "/photos/reunion/10.png",
+      "/photos/reunion/11.png",
+      "/photos/reunion/12.png",
+      "/photos/reunion/13.png"
+    ]
+  },
+  {
+    "id": "pointe-des-jardins-northernmost-reunion",
+    "lat": -20.8719,
+    "lng": 55.4486,
+    "date": "2026-01-01",
+    "title": "Point le plus septentrional de la Réunion (Pointe des Jardins)",
+    "thumbnails": [
+      "/photos/reunion/14.png",
+      "/photos/reunion/15.png"
+    ]
+  },
+  {
+    "id": "fontaine-de-la-cathedrale-saint-denis",
+    "lat": -20.8777,
+    "lng": 55.4484,
+    "date": "2026-01-01",
+    "title": "Fontaine de la Cathédrale, Saint-Denis",
+    "thumbnails": [
+      "/photos/reunion/16.png"
+    ]
+  },
+  {
+    "id": "colonne-de-la-victoire-saint-denis",
+    "lat": -20.8768,
+    "lng": 55.4482,
+    "date": "2026-01-01",
+    "title": "Colonne de la Victoire, Saint-Denis",
+    "thumbnails": [
+      "/photos/reunion/17.png",
+      "/photos/reunion/18.png"
+    ]
+  },
+  {
+    "id": "hotel-de-ville-saint-denis",
+    "lat": -20.8787,
+    "lng": 55.4486,
+    "date": "2026-01-01",
+    "title": "Hôtel de Ville de Saint-Denis",
+    "thumbnails": [
+      "/photos/reunion/19.png"
+    ]
+  },
+  {
+    "id": "saint-denis-reunion-2",
+    "lat": -20.8810,
+    "lng": 55.4510,
+    "date": "2026-01-01",
+    "title": "Saint-Denis, Réunion",
+    "thumbnails": [
+      "/photos/reunion/20.png"
+    ]
+  },
+  {
+    "id": "our-lady-of-deliverance-saint-denis",
+    "lat": -20.8783,
+    "lng": 55.4414,
+    "date": "2026-01-01",
+    "title": "Our Lady of Deliverance (Église Notre-Dame-de-la-Délivrance)",
+    "thumbnails": [
+      "/photos/reunion/21.png",
+      "/photos/reunion/22.png",
+      "/photos/reunion/23.png",
+      "/photos/reunion/24.png",
+      "/photos/reunion/25.png",
+      "/photos/reunion/26.png"
+    ]
+  },
+{
+    "id": "mauritius-airport-lounge",
+    "lat": -20.4302,
+    "lng": 57.6836,
+    "date": "2026-01-01",
+    "title": "SSR International Airport Lounge, Mauritius",
+    "thumbnails": [
+      "/photos/south-africa/01.png"
+    ]
+  },
+  {
+    "id": "mauritius-from-above",
+    "lat": -20.3484,
+    "lng": 57.5522,
+    "date": "2026-01-01",
+    "title": "Mauritius from Above",
+    "thumbnails": [
+      "/photos/south-africa/02.png"
+    ]
+  },
+  {
+    "id": "south-africa-from-above",
+    "lat": -26.1500,
+    "lng": 28.3500,
+    "date": "2026-01-01",
+    "title": "South Africa from Above",
+    "thumbnails": [
+      "/photos/south-africa/03.png",
+      "/photos/south-africa/04.png"
+    ]
+  },
+  {
+    "id": "apartheid-museum-johannesburg",
+    "lat": -26.2377,
+    "lng": 28.0085,
+    "date": "2026-01-01",
+    "title": "Apartheid Museum, Johannesburg",
+    "thumbnails": [
+      "/photos/south-africa/05.png",
+      "/photos/south-africa/06.png",
+      "/photos/south-africa/07.png",
+      "/photos/south-africa/08.png",
+      "/photos/south-africa/09.png",
+      "/photos/south-africa/10.png",
+      "/photos/south-africa/11.png",
+      "/photos/south-africa/12.png",
+      "/photos/south-africa/13.png",
+      "/photos/south-africa/14.png",
+      "/photos/south-africa/15.png"
+    ]
+  },
+  {
+    "id": "sun-city-resort-1",
+    "lat": -25.3490,
+    "lng": 27.0933,
+    "date": "2026-01-01",
+    "title": "Sun City Resort",
+    "thumbnails": [
+      "/photos/south-africa/16.png",
+      "/photos/south-africa/17.png",
+      "/photos/south-africa/18.png",
+      "/photos/south-africa/19.png"
+    ]
+  },
+  {
+    "id": "sun-central-sun-city",
+    "lat": -25.3478,
+    "lng": 27.0942,
+    "date": "2026-01-01",
+    "title": "Sun Central, Sun City",
+    "thumbnails": [
+      "/photos/south-africa/20.png",
+      "/photos/south-africa/23.png"
+    ]
+  },
+  {
+    "id": "rocomamas-sun-city",
+    "lat": -25.3480,
+    "lng": 27.0945,
+    "date": "2026-01-01",
+    "title": "RocoMamas, Sun City",
+    "thumbnails": [
+      "/photos/south-africa/21.png"
+    ]
+  },
+  {
+    "id": "sun-city-resort-2",
+    "lat": -25.3495,
+    "lng": 27.0928,
+    "date": "2026-01-01",
+    "title": "Sun City Resort",
+    "thumbnails": [
+      "/photos/south-africa/24.png",
+      "/photos/south-africa/25.png",
+      "/photos/south-africa/26.png",
+      "/photos/south-africa/27.png"
+    ]
+  },
+  {
+    "id": "cambanos-and-son-sun-city",
+    "lat": -25.3483,
+    "lng": 27.0938,
+    "date": "2026-01-01",
+    "title": "Cambanos & Son, Sun City",
+    "thumbnails": [
+      "/photos/south-africa/28.png",
+      "/photos/south-africa/29.png"
+    ]
+  },
+  {
+    "id": "sandton-city-johannesburg",
+    "lat": -26.1076,
+    "lng": 28.0567,
+    "date": "2026-01-01",
+    "title": "Sandton City, Johannesburg",
+    "thumbnails": [
+      "/photos/south-africa/30.png",
+      "/photos/south-africa/31.png",
+      "/photos/south-africa/32.png",
+      "/photos/south-africa/33.png"
+    ]
+  },
+  {
+    "id": "pilanesberg-national-park",
+    "lat": -25.2533,
+    "lng": 27.0917,
+    "date": "2026-01-01",
+    "title": "Pilanesberg National Park",
+    "thumbnails": [
+      "/photos/south-africa/34.png",
+      "/photos/south-africa/35.png",
+      "/photos/south-africa/36.png",
+      "/photos/south-africa/37.png",
+      "/photos/south-africa/38.png",
+      "/photos/south-africa/39.png",
+      "/photos/south-africa/40.png"
+    ]
+  },
+  {
+    "id": "casa-bella-sun-city",
+    "lat": -25.3476,
+    "lng": 27.0940,
+    "date": "2026-01-01",
+    "title": "Casa Bella, Sun City",
+    "thumbnails": [
+      "/photos/south-africa/41.png"
+    ]
+  },
+  {
+    "id": "chimp-and-zee-rope-adventure",
+    "lat": -25.3468,
+    "lng": 27.0952,
+    "date": "2026-01-01",
+    "title": "Chimp & Zee Rope Adventure, Sun City",
+    "thumbnails": [
+      "/photos/south-africa/42.png",
+      "/photos/south-africa/43.png"
+    ]
+  },
+  {
+    "id": "valley-of-waves-sun-city",
+    "lat": -25.3457,
+    "lng": 27.0972,
+    "date": "2026-01-01",
+    "title": "Valley of Waves, Sun City",
+    "thumbnails": [
+      "/photos/south-africa/44.png"
+    ]
+  },
+  {
+    "id": "sun-city-hotel",
+    "lat": -25.3496,
+    "lng": 27.0931,
+    "date": "2026-01-01",
+    "title": "Sun City Hotel",
+    "thumbnails": [
+      "/photos/south-africa/45.png"
+    ]
+  },
+  {
+    "id": "or-tambo-international-airport",
+    "lat": -26.1367,
+    "lng": 28.2411,
+    "date": "2026-01-01",
+    "title": "O.R. Tambo International Airport, Johannesburg",
+    "thumbnails": [
+      "/photos/south-africa/46.png",
+      "/photos/south-africa/47.png"
+    ]
   }
 ]
