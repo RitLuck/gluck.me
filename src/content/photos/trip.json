@@ -1210,5 +1210,392 @@
     "thumbnails": [
       "/photos/thailand/131.png"
     ]
+  },
+{
+    "id": "cyberjaya-selangor",
+    "lat": 2.9213,
+    "lng": 101.6559,
+    "date": "2023-08-08",
+    "title": "Cyberjaya, Selangor",
+    "thumbnails": [
+      "/photos/malaysia/01.png"
+    ]
+  },
+  {
+    "id": "pavilion-kuala-lumpur",
+    "lat": 3.1489,
+    "lng": 101.7133,
+    "date": "2023-08-08",
+    "title": "Pavilion Kuala Lumpur",
+    "thumbnails": [
+      "/photos/malaysia/02.png"
+    ]
+  },
+  {
+    "id": "jalan-alor-night-market",
+    "lat": 3.1456,
+    "lng": 101.7088,
+    "date": "2023-08-08",
+    "title": "Jalan Alor Night Market",
+    "thumbnails": [
+      "/photos/malaysia/03.png"
+    ]
+  },
+  {
+    "id": "batu-caves",
+    "lat": 3.2379,
+    "lng": 101.6840,
+    "date": "2023-08-09",
+    "title": "Batu Caves",
+    "thumbnails": [
+      "/photos/malaysia/04.png",
+      "/photos/malaysia/05.png"
+    ]
+  },
+  {
+    "id": "plaza-low-yat",
+    "lat": 3.1444,
+    "lng": 101.7105,
+    "date": "2023-08-10",
+    "title": "Plaza Low Yat",
+    "thumbnails": [
+      "/photos/malaysia/06.png"
+    ]
+  },
+  {
+    "id": "berjaya-times-square",
+    "lat": 3.1422,
+    "lng": 101.7105,
+    "date": "2023-08-10",
+    "title": "Berjaya Times Square",
+    "thumbnails": [
+      "/photos/malaysia/07.png"
+    ]
+  },
+  {
+    "id": "petaling-street-kl",
+    "lat": 3.1441,
+    "lng": 101.6975,
+    "date": "2023-08-10",
+    "title": "Petaling Street (Jalan Petaling)",
+    "thumbnails": [
+      "/photos/malaysia/08.png"
+    ]
+  },
+{
+    "id": "petaling-street-kl-2",
+    "lat": 3.1441,
+    "lng": 101.6975,
+    "date": "2023-08-10",
+    "title": "Petaling Street (Jalan Petaling)",
+    "thumbnails": [
+      "/photos/malaysia/09.png"
+    ]
+  },
+  {
+    "id": "wisma-fui-chiu-kl",
+    "lat": 3.1432,
+    "lng": 101.6980,
+    "date": "2023-08-10",
+    "title": "Wisma Fui Chiu, Kuala Lumpur",
+    "thumbnails": [
+      "/photos/malaysia/10.png"
+    ]
+  },
+  {
+    "id": "sunway-velocity-mall",
+    "lat": 3.1282,
+    "lng": 101.7235,
+    "date": "2023-08-11",
+    "title": "Sunway Velocity Mall",
+    "thumbnails": [
+      "/photos/malaysia/11.png",
+      "/photos/malaysia/12.png"
+    ]
+  },
+  {
+    "id": "nanjing-street-sunway-velocity",
+    "lat": 3.1280,
+    "lng": 101.7238,
+    "date": "2023-08-11",
+    "title": "Nanjing Street, Sunway Velocity",
+    "thumbnails": [
+      "/photos/malaysia/15.png"
+    ]
+  },
+  {
+    "id": "lot-10-bukit-bintang",
+    "lat": 3.1466,
+    "lng": 101.7118,
+    "date": "2023-08-11",
+    "title": "Lot 10, Bukit Bintang",
+    "thumbnails": [
+      "/photos/malaysia/16.png"
+    ]
+  },
+  {
+    "id": "tokyo-street-pavilion-kl",
+    "lat": 3.1492,
+    "lng": 101.7136,
+    "date": "2023-08-12",
+    "title": "Tokyo Street, Pavilion Kuala Lumpur",
+    "thumbnails": [
+      "/photos/malaysia/17.png",
+      "/photos/malaysia/18.png"
+    ]
+  },
+  {
+    "id": "petronas-twin-towers",
+    "lat": 3.1579,
+    "lng": 101.7116,
+    "date": "2023-08-12",
+    "title": "Petronas Twin Towers",
+    "thumbnails": [
+      "/photos/malaysia/19.png",
+      "/photos/malaysia/25.png"
+    ]
+  },
+  {
+    "id": "sushi-mentai-kl",
+    "lat": 3.1458,
+    "lng": 101.7112,
+    "date": "2023-08-13",
+    "title": "Sushi Mentai, Kuala Lumpur",
+    "thumbnails": [
+      "/photos/malaysia/26.png"
+    ]
+  },
+  {
+    "id": "ucsi-university-kl",
+    "lat": 3.0792,
+    "lng": 101.7330,
+    "date": "2023-08-14",
+    "title": "UCSI University, Kuala Lumpur",
+    "thumbnails": [
+      "/photos/malaysia/27.png"
+    ]
+  },
+  {
+    "id": "bandar-tasik-selatan-station",
+    "lat": 3.0764,
+    "lng": 101.7113,
+    "date": "2023-08-15",
+    "title": "Bandar Tasik Selatan Station",
+    "thumbnails": [
+      "/photos/malaysia/28.png"
+    ]
+  },
+  {
+    "id": "melaka-sentral-terminal",
+    "lat": 2.2211,
+    "lng": 102.2505,
+    "date": "2023-08-15",
+    "title": "Melaka Sentral Terminal",
+    "thumbnails": [
+      "/photos/malaysia/29.png"
+    ]
+  },
+  {
+    "id": "jonker-walk-melaka",
+    "lat": 2.1965,
+    "lng": 102.2476,
+    "date": "2023-08-15",
+    "title": "Jonker Walk, Melaka",
+    "thumbnails": [
+      "/photos/malaysia/30.png",
+      "/photos/malaysia/31.png"
+    ]
+  },
+  {
+    "id": "bastion-victoria-melaka",
+    "lat": 2.1932,
+    "lng": 102.2487,
+    "date": "2023-08-15",
+    "title": "Bastion Victoria Ruins Plaza, Banda Hilir",
+    "thumbnails": [
+      "/photos/malaysia/32.png"
+    ]
+  },
+  {
+    "id": "melaka-river",
+    "lat": 2.1950,
+    "lng": 102.2485,
+    "date": "2023-08-15",
+    "title": "Melaka River",
+    "thumbnails": [
+      "/photos/malaysia/33.png"
+    ]
+  },
+  {
+    "id": "flor-de-la-mar-melaka",
+    "lat": 2.1917,
+    "lng": 102.2467,
+    "date": "2023-08-15",
+    "title": "Flor de la Mar Replica (Maritime Museum), Melaka",
+    "thumbnails": [
+      "/photos/malaysia/35.png",
+      "/photos/malaysia/45.png"
+    ]
+  },
+  {
+    "id": "statue-saint-francis-xavier-melaka",
+    "lat": 2.1928,
+    "lng": 102.2493,
+    "date": "2023-08-15",
+    "title": "Statue of Saint Francis Xavier, Melaka",
+    "thumbnails": [
+      "/photos/malaysia/36.png",
+      "/photos/malaysia/37.png"
+    ]
+  },
+  {
+    "id": "church-of-saint-paul-melaka",
+    "lat": 2.1927,
+    "lng": 102.2491,
+    "date": "2023-08-15",
+    "title": "Church of Saint Paul, Melaka",
+    "thumbnails": [
+      "/photos/malaysia/38.png"
+    ]
+  },
+  {
+    "id": "proclamation-of-independence-memorial-melaka",
+    "lat": 2.1919,
+    "lng": 102.2504,
+    "date": "2023-08-15",
+    "title": "Proclamation of Independence Memorial, Melaka",
+    "thumbnails": [
+      "/photos/malaysia/39.png",
+      "/photos/malaysia/40.png"
+    ]
+  },
+  {
+    "id": "taman-bunga-merdeka-melaka",
+    "lat": 2.1908,
+    "lng": 102.2502,
+    "date": "2023-08-15",
+    "title": "Taman Bunga Merdeka, Melaka",
+    "thumbnails": [
+      "/photos/malaysia/41.png",
+      "/photos/malaysia/42.png",
+      "/photos/malaysia/43.png"
+    ]
+  },
+  {
+    "id": "menara-taming-sari-melaka",
+    "lat": 2.1909,
+    "lng": 102.2471,
+    "date": "2023-08-15",
+    "title": "Menara Taming Sari, Melaka",
+    "thumbnails": [
+      "/photos/malaysia/44.png"
+    ]
+  },
+  {
+    "id": "i-love-melaka-sign",
+    "lat": 2.1941,
+    "lng": 102.2489,
+    "date": "2023-08-15",
+    "title": "I Love Melaka Sign, Banda Hilir",
+    "thumbnails": [
+      "/photos/malaysia/46.png"
+    ]
+  },
+  {
+    "id": "jambatan-tan-kim-seng-melaka",
+    "lat": 2.1945,
+    "lng": 102.2486,
+    "date": "2023-08-15",
+    "title": "Jambatan Tan Kim Seng (Tan Kim Seng Bridge), Melaka",
+    "thumbnails": [
+      "/photos/malaysia/47.png"
+    ]
+  },
+  {
+    "id": "jonker-walk-gateway-melaka",
+    "lat": 2.1949,
+    "lng": 102.2483,
+    "date": "2023-08-15",
+    "title": "Jonker Walk Eastern Gateway, Melaka",
+    "thumbnails": [
+      "/photos/malaysia/48.png"
+    ]
+  },
+  {
+    "id": "melaka-river-walk-laksamana",
+    "lat": 2.1951,
+    "lng": 102.2487,
+    "date": "2023-08-15",
+    "title": "Melaka River Walk (Jalan Laksamana), Melaka",
+    "thumbnails": [
+      "/photos/malaysia/49.png"
+    ]
+  },
+  {
+    "id": "lorong-hang-jebat-mural-alley-melaka",
+    "lat": 2.1952,
+    "lng": 102.2481,
+    "date": "2023-08-15",
+    "title": "Lorong Hang Jebat (Mural Alley), Melaka",
+    "thumbnails": [
+      "/photos/malaysia/50.png"
+    ]
+  },
+  {
+    "id": "melaka-river-jalan-munshi-abdullah",
+    "lat": 2.1982,
+    "lng": 102.2498,
+    "date": "2023-08-15",
+    "title": "Melaka River (Jalan Munshi Abdullah / Kampung Jawa Bridge)",
+    "thumbnails": [
+      "/photos/malaysia/51.png"
+    ]
+  },
+  {
+    "id": "ghost-museum-melaka",
+    "lat": 2.1977,
+    "lng": 102.2485,
+    "date": "2023-08-16",
+    "title": "Ghost Museum Melaka 马六甲鬼怪博物馆",
+    "thumbnails": [
+      "/photos/malaysia/52.png",
+      "/photos/malaysia/53.png",
+      "/photos/malaysia/54.png",
+      "/photos/malaysia/55.png",
+      "/photos/malaysia/56.png",
+      "/photos/malaysia/57.png"
+    ]
+  },
+  {
+    "id": "taman-tasik-titiwangsa-kl",
+    "lat": 3.1764,
+    "lng": 101.7078,
+    "date": "2023-08-16",
+    "title": "Taman Tasik Titiwangsa (Titiwangsa Lake Gardens), Kuala Lumpur",
+    "thumbnails": [
+      "/photos/malaysia/58.png",
+      "/photos/malaysia/59.png"
+    ]
+  },
+  {
+    "id": "sunway-pyramid",
+    "lat": 3.0733,
+    "lng": 101.6077,
+    "date": "2023-08-16",
+    "title": "Sunway Pyramid",
+    "thumbnails": [
+      "/photos/malaysia/60.png",
+      "/photos/malaysia/61.png"
+    ]
+  },
+  {
+    "id": "berjaya-times-square-hotel-kl",
+    "lat": 3.1422,
+    "lng": 101.7105,
+    "date": "2023-08-16",
+    "title": "Berjaya Times Square Hotel, Kuala Lumpur",
+    "thumbnails": [
+      "/photos/malaysia/62.png"
+    ]
   }
 ]
