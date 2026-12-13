@@ -182,17 +182,24 @@ const homeHref = base || '/';
 
     travelRoutesLayer.addTo(map);
 
-    // Populate HUD stats & wire routes toggle
-    const totalAllPhotos = data.reduce(
-      (sum: number, item: any) => sum + (item.thumbnails?.length || 0),
-      0
-    );
-    const flightCount = ROUTE_LEGS.filter((r) => r.mode === 'flight').length;
-    const groundCount = ROUTE_LEGS.filter((r) => r.mode === 'ground').length;
+    // Count unique visited countries/territories outside Mauritius (home)
+    const visitedCountries = new Set<string>();
+    data.forEach((item: any) => {
+      const isMauritius =
+        item.lat >= -20.6 && item.lat <= -19.9 && item.lng >= 57.2 && item.lng <= 57.9;
+      if (isMauritius) return;
+
+      const firstThumb: string = item.thumbnails?.[0] || '';
+      const match = firstThumb.match(/^\/photos\/([^/]+)\//);
+      if (match?.[1]) {
+        visitedCountries.add(match[1]);
+      }
+    });
 
     const hudStats = document.getElementById('hud-stats');
     if (hudStats) {
-      hudStats.textContent = `${totalAllPhotos} photos · ${flightCount} flights · ${groundCount} rides`;
+      const count = visitedCountries.size;
+      hudStats.textContent = `${count} ${count === 1 ? 'country' : 'countries'}`;
     }
 
     const toggleBtn = document.getElementById('toggle-routes');
@@ -478,10 +485,6 @@ const homeHref = base || '/';
       justify-content: space-between;
       font-size: 0.74rem;
       padding: 0.45rem 0.65rem;
-    }
-
-    .hud-stats {
-      display: none;
     }
   }
 
