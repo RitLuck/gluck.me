@@ -48,23 +48,47 @@ const homeHref = base || '/';
   import 'leaflet.markercluster';
   import 'leaflet.markercluster/dist/MarkerCluster.css';
 
-  // Haversine distance in km
-  function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
-    const toRad = (deg: number) => (deg * Math.PI) / 180;
-    const R = 6371;
-    const dLat = toRad(lat2 - lat1);
-    const dLng = toRad(lng2 - lng1);
-    const a =
-      Math.sin(dLat / 2) ** 2 +
-      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  interface RouteLeg {
+    from: [number, number];
+    to: [number, number];
+    label: string;
+    mode: 'flight' | 'ground';
+    curvature?: number;
   }
 
-  // Generate smooth northward-bowing quadratic Bezier arc between two [lat, lng] points
-  function createFlightArc(
+  const MRU_HUB: [number, number] = [-20.4302, 57.6836]; // SSR Airport, Mauritius
+  const RUN_HUB: [number, number] = [-20.8871, 55.5103]; // Roland Garros Airport, Réunion
+  const JNB_HUB: [number, number] = [-26.1367, 28.2411]; // O.R. Tambo Airport, Johannesburg
+  const KUL_HUB: [number, number] = [3.1579, 101.7116];  // Kuala Lumpur
+  const BKK_HUB: [number, number] = [13.6900, 100.7501]; // Suvarnabhumi Airport, Bangkok
+  const PTY_HUB: [number, number] = [12.9357, 100.8836]; // Pattaya
+  const CNX_HUB: [number, number] = [18.7877, 98.9935];  // Chiang Mai
+  const CEI_HUB: [number, number] = [19.8242, 99.7632];  // Chiang Rai
+  const OSA_HUB: [number, number] = [34.6687, 135.5013]; // Osaka
+  const TYO_HUB: [number, number] = [35.6946, 139.7005]; // Tokyo
+
+  const ROUTE_LEGS: RouteLeg[] = [
+    // South Africa
+    { from: MRU_HUB, to: JNB_HUB, label: '✈ Mauritius → Johannesburg', mode: 'flight', curvature: 0.16 },
+
+    // Réunion + Thailand (2025)
+    { from: MRU_HUB, to: RUN_HUB, label: '✈ Mauritius → Réunion', mode: 'flight', curvature: 0.25 },
+    { from: RUN_HUB, to: BKK_HUB, label: '✈ Réunion → Bangkok', mode: 'flight', curvature: 0.20 },
+    { from: BKK_HUB, to: PTY_HUB, label: '🚐 Bangkok → Pattaya', mode: 'ground', curvature: 0.14 },
+    { from: BKK_HUB, to: CNX_HUB, label: '✈ Bangkok → Chiang Mai', mode: 'flight', curvature: 0.16 },
+    { from: CNX_HUB, to: CEI_HUB, label: '🚐 Chiang Mai → Chiang Rai', mode: 'ground', curvature: 0.14 },
+
+    // Malaysia (2023) & Japan (2026)
+    { from: MRU_HUB, to: KUL_HUB, label: '✈ Mauritius → Kuala Lumpur', mode: 'flight', curvature: 0.12 },
+    { from: KUL_HUB, to: OSA_HUB, label: '✈ Kuala Lumpur → Osaka', mode: 'flight', curvature: 0.16 },
+    { from: OSA_HUB, to: TYO_HUB, label: '🚄 Osaka → Tokyo', mode: 'ground', curvature: 0.14 }
+  ];
+
+  // Generate smooth quadratic Bezier arc between two [lat, lng] points
+  function createRouteArc(
     start: [number, number],
     end: [number, number],
-    curvature = 0.18,
+    curvature = 0.16,
     steps = 48
   ): [number, number][] {
     const [lat1, lng1] = start;
@@ -74,7 +98,6 @@ const homeHref = base || '/';
     const dLat = lat2 - lat1;
     const dLng = lng2 - lng1;
 
-    // Perpendicular offset bowed consistently northward
     const dir = dLng >= 0 ? 1 : -1;
     const ctrlLat = midLat + dir * dLng * curvature;
     const ctrlLng = midLng - dir * dLat * curvature;
@@ -97,8 +120,6 @@ const homeHref = base || '/';
       ? `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=${cartoKey}`
       : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
 
-    const MRU_HUB: [number, number] = [-20.4302, 57.6836];
-
     const map = L.map('explory-map', {
       zoomControl: false,
       minZoom: 2
@@ -117,56 +138,33 @@ const homeHref = base || '/';
       map.invalidateSize();
     }, 100);
 
-    // --- Flight Arcs Layer (MRU -> Regional Destination Hubs) ---
-    const flightRoutesLayer = L.layerGroup();
-    const regionClusters: Array<{ lat: number; lng: number; points: Array<[number, number]> }> = [];
+    // --- Travel Routes Layer (Flights vs Ground/Rail) ---
+    const travelRoutesLayer = L.layerGroup();
 
-    data.forEach((item: any) => {
-      // Skip pins in Mauritius itself (< 80 km from SSR Airport)
-      if (distanceKm(MRU_HUB[0], MRU_HUB[1], item.lat, item.lng) < 80) return;
+    ROUTE_LEGS.forEach((leg) => {
+      const arcPoints = createRouteArc(leg.from, leg.to, leg.curvature ?? 0.16);
+      const isFlight = leg.mode === 'flight';
 
-      const existing = regionClusters.find(
-        (c) => distanceKm(c.lat, c.lng, item.lat, item.lng) < 350
-      );
-      if (existing) {
-        existing.points.push([item.lat, item.lng]);
-      } else {
-        regionClusters.push({
-          lat: item.lat,
-          lng: item.lng,
-          points: [[item.lat, item.lng]]
-        });
-      }
-    });
-
-    regionClusters.forEach((cluster) => {
-      // Snap arc endpoint to the actual pin closest to the region's center
-      const avgLat = cluster.points.reduce((s, p) => s + p[0], 0) / cluster.points.length;
-      const avgLng = cluster.points.reduce((s, p) => s + p[1], 0) / cluster.points.length;
-      let target = cluster.points[0];
-      let bestDist = Infinity;
-
-      cluster.points.forEach((pt) => {
-        const d = distanceKm(avgLat, avgLng, pt[0], pt[1]);
-        if (d < bestDist) {
-          bestDist = d;
-          target = pt;
-        }
+      const line = L.polyline(arcPoints, {
+        color: isFlight ? '#818cf8' : '#34d399',
+        weight: isFlight ? 1.8 : 1.7,
+        opacity: isFlight ? 0.6 : 0.7,
+        dashArray: isFlight ? '5, 7' : '2, 5',
+        lineCap: 'round',
+        interactive: true
       });
 
-      const arcPoints = createFlightArc(MRU_HUB, target);
+      line.bindTooltip(leg.label, {
+        sticky: true,
+        direction: 'top',
+        offset: [0, -6],
+        className: 'explory-hub-tooltip'
+      });
 
-      L.polyline(arcPoints, {
-        color: '#818cf8',
-        weight: 1.75,
-        opacity: 0.55,
-        dashArray: '5, 7',
-        lineCap: 'round',
-        interactive: false
-      }).addTo(flightRoutesLayer);
+      line.addTo(travelRoutesLayer);
     });
 
-    // Subtle pulsing home marker at SSR Airport (MRU)
+    // Pulsing home hub marker at SSR Airport (MRU)
     const hubIcon = L.divIcon({
       html: `<div class="mru-hub-dot" title="MRU · SSR International Airport"></div>`,
       className: 'mru-hub-wrap',
@@ -180,18 +178,21 @@ const homeHref = base || '/';
         offset: [0, -8],
         className: 'explory-hub-tooltip'
       })
-      .addTo(flightRoutesLayer);
+      .addTo(travelRoutesLayer);
 
-    flightRoutesLayer.addTo(map);
+    travelRoutesLayer.addTo(map);
 
     // Populate HUD stats & wire routes toggle
     const totalAllPhotos = data.reduce(
       (sum: number, item: any) => sum + (item.thumbnails?.length || 0),
       0
     );
+    const flightCount = ROUTE_LEGS.filter((r) => r.mode === 'flight').length;
+    const groundCount = ROUTE_LEGS.filter((r) => r.mode === 'ground').length;
+
     const hudStats = document.getElementById('hud-stats');
     if (hudStats) {
-      hudStats.textContent = `${totalAllPhotos} photos · ${regionClusters.length} routes`;
+      hudStats.textContent = `${totalAllPhotos} photos · ${flightCount} flights · ${groundCount} rides`;
     }
 
     const toggleBtn = document.getElementById('toggle-routes');
@@ -201,12 +202,12 @@ const homeHref = base || '/';
     toggleBtn?.addEventListener('click', () => {
       routesVisible = !routesVisible;
       if (routesVisible) {
-        flightRoutesLayer.addTo(map);
+        travelRoutesLayer.addTo(map);
         toggleBtn.classList.add('active');
         toggleBtn.setAttribute('aria-pressed', 'true');
         if (routesState) routesState.textContent = 'on';
       } else {
-        map.removeLayer(flightRoutesLayer);
+        map.removeLayer(travelRoutesLayer);
         toggleBtn.classList.remove('active');
         toggleBtn.setAttribute('aria-pressed', 'false');
         if (routesState) routesState.textContent = 'off';
