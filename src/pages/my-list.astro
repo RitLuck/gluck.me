@@ -1,5 +1,5 @@
 ---
-import { getEntry, render } from 'astro:content';
+import { getEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -9,64 +9,995 @@ if (!entry) {
   throw new Error('Could not find src/content/my_list/index.md');
 }
 
-const { Content } = await render(entry);
+type Category = 'anime' | 'manga' | 'kdrama' | 'movies';
+type Status = 'active' | 'done' | 'plan';
+
+interface MediaItem {
+  title: string;
+  alt?: string;
+  year?: string;
+  tag?: string;
+  cat: Category;
+  status: Status;
+}
+
+function parseMediaList(markdown: string): MediaItem[] {
+  const items: MediaItem[] = [];
+  const seen = new Set<string>();
+
+  let currentCat: Category | null = null;
+  let currentStatus: Status | null = null;
+
+  for (const rawLine of markdown.split(/\r?\n/)) {
+    const line = rawLine.trim();
+
+    if (line.startsWith('## ')) {
+      const heading = line.slice(3).toLowerCase();
+      if (heading.includes('anime')) currentCat = 'anime';
+      else if (heading.includes('manga')) currentCat = 'manga';
+      else if (heading.includes('movie')) currentCat = 'movies';
+      else if (heading.includes('tv') || heading.includes('drama')) currentCat = 'kdrama';
+      currentStatus = null;
+      continue;
+    }
+
+    if (line.startsWith('### ')) {
+      const heading = line.slice(4).toLowerCase();
+      if (heading.includes('plan')) currentStatus = 'plan';
+      else if (heading.includes('watching') || heading.includes('reading')) currentStatus = 'active';
+      else if (heading.includes('finished') || heading.includes('watched')) currentStatus = 'done';
+      continue;
+    }
+
+    if (!currentCat || !currentStatus || !line.startsWith('- ')) continue;
+
+    let text = line.slice(2).trim();
+    if (!text) continue;
+
+    let cat: Category = currentCat;
+    const status: Status = currentStatus;
+    let year: string | undefined;
+    let tag: string | undefined;
+    let alt: string | undefined;
+
+    // Move explicitly tagged movies into the Movies category
+    if (/\s*\(\s*k-movie\s*\)/i.test(text)) {
+      cat = 'movies';
+      tag = 'K-Movie';
+      text = text.replace(/\s*\(\s*k-movie\s*\)/i, '');
+    } else if (/\s*[—–-]\s*movie\s*$/i.test(text)) {
+      cat = 'movies';
+      tag = 'Movie';
+      text = text.replace(/\s*[—–-]\s*movie\s*$/i, '');
+    } else if (/\s*\(\s*anime film\s*\)/i.test(text)) {
+      cat = 'movies';
+      tag = 'Anime Film';
+      text = text.replace(/\s*\(\s*anime film\s*\)/i, '');
+    } else if (/\s*\(\s*movie\s*\)/i.test(text)) {
+      cat = 'movies';
+      tag = 'Movie';
+      text = text.replace(/\s*\(\s*movie\s*\)/i, '');
+    }
+
+    // Extract (Webtoon) tag
+    if (/\s*\(\s*webtoon\s*\)/i.test(text)) {
+      tag = tag ?? 'Webtoon';
+      text = text.replace(/\s*\(\s*webtoon\s*\)/i, '');
+    }
+
+    // Extract release year e.g. (2026) or (2017–18)
+    const yearMatch = text.match(/\s*\((\d{4}(?:[–-]\d{2,4})?)\)/);
+    if (yearMatch) {
+      year = yearMatch[1];
+      text = text.replace(yearMatch[0], '');
+    }
+
+    // Extract trailing season tag e.g. "Season 2"
+    const seasonMatch = text.match(/\s+(Season\s+\d+)\s*$/i);
+    if (seasonMatch) {
+      tag = tag ?? seasonMatch[1];
+      text = text.replace(seasonMatch[0], '');
+    }
+
+    // Extract parenthetical alternate title e.g. "(Attack on Titan)"
+    text = text.trim();
+    const altMatch = text.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+    if (altMatch) {
+      text = altMatch[1].trim();
+      alt = altMatch[2].trim();
+    }
+
+    // Drop duplicate ordinal season text when tag already holds "Season N"
+    if (tag && /^Season\s+\d+$/i.test(tag)) {
+      text = text.replace(/\s+\d+(?:st|nd|rd|th)\s+Season$/i, '').trim();
+    }
+
+    // Extract manga author ("Uzumaki by Junji Ito")
+    if (cat === 'manga' && !alt) {
+      const byMatch = text.match(/^(.+?)\s+by\s+(.+)$/i);
+      if (byMatch) {
+        text = byMatch[1].trim();
+        alt = byMatch[2].trim();
+      }
+    }
+
+    const title = text.trim();
+    if (!title) continue;
+
+    // Deduplicate identical titles within the same category & status
+    const dedupKey = `${cat}:${status}:${title.toLowerCase().replace(/[^a-z0-9]+/g, '')}`;
+    if (seen.has(dedupKey)) continue;
+    seen.add(dedupKey);
+
+    items.push({ title, alt, year, tag, cat, status });
+  }
+
+  return items;
+}
+
+const items = parseMediaList(entry.body ?? '');
+
+const catLabels: Record<Category, string> = {
+  anime: 'anime',
+  manga: 'manga',
+  kdrama: 'k-drama',
+  movies: 'movie'
+};
+
+const statusLabel = (item: MediaItem) => {
+  if (item.status === 'done') return 'done';
+  if (item.status === 'plan') return 'plan';
+  return item.cat === 'manga' ? 'reading' : 'watching';
+};
+
+const counts = {
+  all: items.length,
+  anime: items.filter((i) => i.cat === 'anime').length,
+  manga: items.filter((i) => i.cat === 'manga').length,
+  kdrama: items.filter((i) => i.cat === 'kdrama').length,
+  movies: items.filter((i) => i.cat === 'movies').length
+};
+
+const doneCount = items.filter((i) => i.status === 'done').length;
+const activeCount = items.filter((i) => i.status === 'active').length;
+const planCount = items.filter((i) => i.status === 'plan').length;
+
+const totalSafe = Math.max(items.length, 1);
+const donePct = (doneCount / totalSafe) * 100;
+const activePct = (activeCount / totalSafe) * 100;
+const planPct = (planCount / totalSafe) * 100;
 ---
 
 <!doctype html>
 <html lang="en">
-	<head>
-		<BaseHead title="My List" description="Single page media tracking list" />
-		<style>
-			body {
-				background-color: #0f0f11;
-				color: #e4e4e7;
-				margin: 0;
-			}
-			main {
-				max-width: 800px;
-				margin: 3rem auto;
-				padding: 0 1.5rem;
-				font-family: system-ui, -apple-system, sans-serif;
-			}
-			.content-card {
-				background: #18181b;
-				border: 1px solid #27272a;
-				border-radius: 12px;
-				padding: 2.5rem;
-				box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-			}
-			.content-card :global(h1),
-			.content-card :global(h2) {
-				color: #ffffff;
-				border-bottom: 1px solid #27272a;
-				padding-bottom: 0.5rem;
-				margin-top: 2.5rem;
-				scroll-margin-top: 5rem; /* Offsets scroll position for fixed headers */
-			}
-			.content-card :global(h3) {
-				color: #a1a1aa;
-				margin-top: 1.5rem;
-			}
-			.content-card :global(ul) {
-				line-height: 1.8;
-				color: #d4d4d8;
-			}
-			.content-card :global(a) {
-				color: #60a5fa;
-				text-decoration: none;
-			}
-			.content-card :global(a:hover) {
-				text-decoration: underline;
-			}
-		</style>
-	</head>
-	<body>
-		<Header />
-		<main>
-			<div class="content-card">
-				<Content />
-			</div>
-		</main>
-		<Footer />
-	</body>
+  <head>
+    <BaseHead title="My List" description="Anime, manga, K-dramas, and movies tracking list" />
+    <style>
+      body {
+        background-color: #0b0c10;
+        color: #f4f4f5;
+        margin: 0;
+      }
+
+      .mylist-page,
+      .mylist-page * {
+        box-sizing: border-box;
+      }
+
+      .mylist-page {
+        --surface: #14151a;
+        --card: #191a21;
+        --border: #2a2b34;
+        --border-hover: #3f4152;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --dim: #71717a;
+        --indigo: #818cf8;
+        --emerald: #34d399;
+        --amber: #fbbf24;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --sticky-offset: 0.75rem; /* bump to 4.75rem if Header is fixed */
+
+        max-width: 1120px;
+        margin: 2rem auto 4rem;
+        padding: 0 1.25rem;
+        font-family: var(--sans);
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      /* --- Header Card --- */
+      .list-hero {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.15rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+      }
+
+      .hero-top {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .hero-title {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #ffffff;
+      }
+
+      .hero-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        font-family: var(--mono);
+        font-size: 0.76rem;
+      }
+
+      .stat-pill {
+        padding: 0.22rem 0.6rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--muted);
+      }
+
+      .stat-done {
+        color: var(--emerald);
+        border-color: rgba(52, 211, 153, 0.3);
+      }
+
+      .stat-active {
+        color: var(--amber);
+        border-color: rgba(251, 191, 36, 0.3);
+      }
+
+      .stat-plan {
+        color: var(--indigo);
+        border-color: rgba(129, 140, 248, 0.3);
+      }
+
+      .progress-track {
+        height: 5px;
+        border-radius: 999px;
+        background: #22232c;
+        overflow: hidden;
+        display: flex;
+      }
+
+      .seg-done {
+        background: var(--emerald);
+      }
+
+      .seg-active {
+        background: var(--amber);
+      }
+
+      .seg-plan {
+        background: var(--indigo);
+      }
+
+      /* --- Sticky Controls --- */
+      .controls {
+        position: sticky;
+        top: var(--sticky-offset);
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+        padding: 0.85rem;
+        background: rgba(20, 21, 26, 0.92);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      }
+
+      .controls-top,
+      .controls-bottom {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.65rem;
+      }
+
+      .tabs,
+      .status-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+
+      .tab-btn,
+      .pill,
+      .ctrl-btn,
+      .ctrl-select,
+      .view-btn {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: var(--muted);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0.38rem 0.68rem;
+        cursor: pointer;
+        transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+      }
+
+      .tab-btn:hover,
+      .pill:hover,
+      .ctrl-btn:hover,
+      .view-btn:hover {
+        border-color: var(--indigo);
+        color: var(--text);
+      }
+
+      .tab-btn.active {
+        background: rgba(129, 140, 248, 0.16);
+        border-color: rgba(129, 140, 248, 0.55);
+        color: #e0e7ff;
+      }
+
+      .count,
+      .pill-count {
+        color: var(--dim);
+        margin-left: 0.25rem;
+        font-size: 0.72rem;
+      }
+
+      .tab-btn.active .count {
+        color: #a5b4fc;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.3rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.74rem;
+      }
+
+      .pill.active {
+        color: var(--text);
+        border-color: var(--border-hover);
+        background: #242632;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      .pill-active .dot {
+        background: var(--amber);
+      }
+
+      .pill-done .dot {
+        background: var(--emerald);
+      }
+
+      .pill-plan .dot {
+        background: var(--indigo);
+      }
+
+      .search-wrap {
+        position: relative;
+        flex: 1 1 240px;
+        max-width: 340px;
+      }
+
+      .search-prompt {
+        position: absolute;
+        left: 0.7rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: var(--mono);
+        color: var(--indigo);
+        font-size: 0.85rem;
+        pointer-events: none;
+      }
+
+      #list-search {
+        width: 100%;
+        padding: 0.42rem 0.75rem 0.42rem 1.65rem;
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        color: var(--text);
+        background: #0b0c10;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        outline: none;
+        transition: border-color 0.15s ease;
+      }
+
+      #list-search:focus {
+        border-color: var(--indigo);
+      }
+
+      .right-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem;
+      }
+
+      .visible-count {
+        font-family: var(--mono);
+        font-size: 0.74rem;
+        color: var(--dim);
+        margin-right: 0.25rem;
+      }
+
+      .ctrl-select option {
+        background: #14151a;
+        color: #f4f4f5;
+      }
+
+      .view-toggle {
+        display: inline-flex;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .view-btn {
+        border: none;
+        border-radius: 0;
+        padding: 0.36rem 0.62rem;
+      }
+
+      .view-btn + .view-btn {
+        border-left: 1px solid var(--border);
+      }
+
+      .view-btn.active {
+        background: rgba(129, 140, 248, 0.18);
+        color: #e0e7ff;
+      }
+
+      /* --- Grid View --- */
+      .media-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+        gap: 0.75rem;
+      }
+
+      .media-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.9rem 0.95rem;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--border);
+        border-radius: 10px;
+        scroll-margin-top: 6rem;
+        transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.2s ease;
+      }
+
+      .media-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--border-hover);
+      }
+
+      .media-card.status-done {
+        border-left-color: var(--emerald);
+      }
+
+      .media-card.status-active {
+        border-left-color: var(--amber);
+      }
+
+      .media-card.status-plan {
+        border-left-color: var(--indigo);
+      }
+
+      .media-card.is-picked {
+        border-color: var(--indigo);
+        box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.45), 0 12px 30px rgba(0, 0, 0, 0.5);
+        animation: pick-pulse 1.5s ease-out;
+      }
+
+      @keyframes pick-pulse {
+        0% {
+          box-shadow: 0 0 0 6px rgba(129, 140, 248, 0.65);
+        }
+        100% {
+          box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.45);
+        }
+      }
+
+      .card-main {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.55rem;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        margin-top: 0.42rem;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .dot-done {
+        background: var(--emerald);
+      }
+
+      .dot-active {
+        background: var(--amber);
+        box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+      }
+
+      .dot-plan {
+        background: var(--indigo);
+      }
+
+      .title-block {
+        min-width: 0;
+      }
+
+      .card-title {
+        margin: 0;
+        font-size: 0.96rem;
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--text);
+        word-break: break-word;
+      }
+
+      .card-alt {
+        margin: 0.2rem 0 0;
+        font-size: 0.8rem;
+        color: var(--muted);
+        line-height: 1.3;
+      }
+
+      .card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--mono);
+        font-size: 0.7rem;
+      }
+
+      .meta-cat,
+      .meta-tag,
+      .meta-year,
+      .meta-status {
+        padding: 0.14rem 0.45rem;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+
+      .meta-status {
+        margin-left: auto;
+      }
+
+      .ms-done {
+        color: var(--emerald);
+      }
+
+      .ms-active {
+        color: var(--amber);
+      }
+
+      .ms-plan {
+        color: var(--indigo);
+      }
+
+      /* --- Compact CLI List View --- */
+      .media-grid.view-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+      }
+
+      .media-grid.view-list .media-card {
+        flex-direction: row;
+        align-items: center;
+        padding: 0.55rem 0.85rem;
+        gap: 0.75rem;
+      }
+
+      .media-grid.view-list .media-card:hover {
+        transform: none;
+        background: #1f212b;
+      }
+
+      .media-grid.view-list .card-main {
+        align-items: center;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .media-grid.view-list .status-dot {
+        margin-top: 0;
+      }
+
+      .media-grid.view-list .title-block {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.45rem;
+      }
+
+      .media-grid.view-list .card-alt {
+        margin: 0;
+        font-size: 0.78rem;
+      }
+
+      .media-grid.view-list .card-alt::before {
+        content: '· ';
+        color: var(--dim);
+      }
+
+      .media-grid.view-list .card-meta {
+        flex-shrink: 0;
+      }
+
+      .media-grid.view-list .meta-status {
+        margin-left: 0;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+        font-family: var(--mono);
+        font-size: 0.88rem;
+        color: var(--muted);
+        border: 1px dashed var(--border);
+        border-radius: 12px;
+      }
+
+      @media (max-width: 680px) {
+        .controls {
+          position: static;
+        }
+
+        .search-wrap {
+          max-width: none;
+          flex-basis: 100%;
+        }
+
+        .media-grid.view-list .media-card {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.45rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <Header />
+    <main class="mylist-page">
+      <!-- Summary Header & Progress Bar -->
+      <header class="list-hero">
+        <div class="hero-top">
+          <h1 class="hero-title">~/mylist</h1>
+          <div class="hero-stats">
+            <span class="stat-pill">{counts.all} total</span>
+            <span class="stat-pill stat-done">{doneCount} done</span>
+            <span class="stat-pill stat-active">{activeCount} active</span>
+            <span class="stat-pill stat-plan">{planCount} plan</span>
+          </div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <span class="seg-done" style={`width: ${donePct}%`}></span>
+          <span class="seg-active" style={`width: ${activePct}%`}></span>
+          <span class="seg-plan" style={`width: ${planPct}%`}></span>
+        </div>
+      </header>
+
+      <!-- Filters -->
+      <section class="controls" aria-label="List filters">
+        <div class="controls-top">
+          <div class="tabs" role="tablist" aria-label="Categories">
+            <button class="tab-btn active" type="button" role="tab" data-cat="all" aria-selected="true">
+              all <span class="count">{counts.all}</span>
+            </button>
+            <button class="tab-btn" type="button" role="tab" data-cat="anime" aria-selected="false">
+              anime <span class="count">{counts.anime}</span>
+            </button>
+            <button class="tab-btn" type="button" role="tab" data-cat="manga" aria-selected="false">
+              manga <span class="count">{counts.manga}</span>
+            </button>
+            <button class="tab-btn" type="button" role="tab" data-cat="kdrama" aria-selected="false">
+              k-drama <span class="count">{counts.kdrama}</span>
+            </button>
+            {counts.movies > 0 && (
+              <button class="tab-btn" type="button" role="tab" data-cat="movies" aria-selected="false">
+                movies <span class="count">{counts.movies}</span>
+              </button>
+            )}
+          </div>
+
+          <div class="search-wrap">
+            <span class="search-prompt" aria-hidden="true">/</span>
+            <input
+              id="list-search"
+              type="search"
+              placeholder="filter title, alt name, year..."
+              autocomplete="off"
+              aria-label="Filter list"
+            />
+          </div>
+        </div>
+
+        <div class="controls-bottom">
+          <div class="status-pills" role="group" aria-label="Status filter">
+            <button class="pill active" type="button" data-status="all">
+              all <span class="pill-count" data-status-count="all">{counts.all}</span>
+            </button>
+            <button class="pill pill-active" type="button" data-status="active">
+              <span class="dot"></span>watching/reading
+              <span class="pill-count" data-status-count="active">{activeCount}</span>
+            </button>
+            <button class="pill pill-done" type="button" data-status="done">
+              <span class="dot"></span>done
+              <span class="pill-count" data-status-count="done">{doneCount}</span>
+            </button>
+            <button class="pill pill-plan" type="button" data-status="plan">
+              <span class="dot"></span>plan
+              <span class="pill-count" data-status-count="plan">{planCount}</span>
+            </button>
+          </div>
+
+          <div class="right-actions">
+            <span id="visible-count" class="visible-count">{counts.all} shown</span>
+            <select id="sort-select" class="ctrl-select" aria-label="Sort entries">
+              <option value="default">order: default</option>
+              <option value="newest">order: newest</option>
+              <option value="az">order: a → z</option>
+            </select>
+            <button id="random-btn" class="ctrl-btn" type="button" title="Pick a random visible title">
+              pick
+            </button>
+            <div class="view-toggle" role="group" aria-label="View mode">
+              <button class="view-btn active" type="button" data-view="grid" aria-pressed="true">grid</button>
+              <button class="view-btn" type="button" data-view="list" aria-pressed="false">list</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Entries -->
+      <section id="media-grid" class="media-grid" aria-live="polite">
+        {items.map((item, idx) => {
+          const searchHaystack = [item.title, item.alt, item.tag, item.year, item.cat, catLabels[item.cat]]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+          const sortYear = item.year ? parseInt(item.year, 10) || 0 : 0;
+
+          return (
+            <article
+              class={`media-card status-${item.status}`}
+              data-order={idx}
+              data-cat={item.cat}
+              data-status={item.status}
+              data-title={item.title.toLowerCase()}
+              data-year={sortYear}
+              data-search={searchHaystack}
+            >
+              <div class="card-main">
+                <span class={`status-dot dot-${item.status}`} title={statusLabel(item)} />
+                <div class="title-block">
+                  <h2 class="card-title">{item.title}</h2>
+                  {item.alt && <p class="card-alt">{item.alt}</p>}
+                </div>
+              </div>
+
+              <div class="card-meta">
+                <span class="meta-cat">{catLabels[item.cat]}</span>
+                {item.tag && <span class="meta-tag">{item.tag}</span>}
+                {item.year && <span class="meta-year">{item.year}</span>}
+                <span class={`meta-status ms-${item.status}`}>{statusLabel(item)}</span>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <p>no entries match that filter.</p>
+        <button id="reset-filters" class="ctrl-btn" type="button">reset filters</button>
+      </div>
+    </main>
+    <Footer />
+
+    <script>
+      const grid = document.getElementById('media-grid') as HTMLElement;
+      const cards = Array.from(grid.querySelectorAll<HTMLElement>('.media-card'));
+      const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.tab-btn'));
+      const statusBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.pill[data-status]'));
+      const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.view-btn'));
+      const searchInput = document.getElementById('list-search') as HTMLInputElement;
+      const sortSelect = document.getElementById('sort-select') as HTMLSelectElement;
+      const visibleCountEl = document.getElementById('visible-count') as HTMLElement;
+      const emptyState = document.getElementById('empty-state') as HTMLElement;
+      const resetBtn = document.getElementById('reset-filters') as HTMLButtonElement;
+      const randomBtn = document.getElementById('random-btn') as HTMLButtonElement;
+
+      const state = {
+        cat: 'all',
+        status: 'all',
+        query: '',
+        sort: 'default',
+        view: 'grid'
+      };
+
+      // Restore filters from URL query params (e.g. /my-list/?cat=anime&status=active)
+      const params = new URLSearchParams(window.location.search);
+      const urlCat = params.get('cat');
+      const urlStatus = params.get('status');
+      if (urlCat && ['all', 'anime', 'manga', 'kdrama', 'movies'].includes(urlCat)) state.cat = urlCat;
+      if (urlStatus && ['all', 'active', 'done', 'plan'].includes(urlStatus)) state.status = urlStatus;
+
+      function syncUrl() {
+        const next = new URLSearchParams();
+        if (state.cat !== 'all') next.set('cat', state.cat);
+        if (state.status !== 'all') next.set('status', state.status);
+        const qs = next.toString();
+        const url = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+        window.history.replaceState(null, '', url);
+      }
+
+      function updateStatusCounts() {
+        const inCat = cards.filter((c) => state.cat === 'all' || c.dataset.cat === state.cat);
+        const counts: Record<string, number> = {
+          all: inCat.length,
+          active: inCat.filter((c) => c.dataset.status === 'active').length,
+          done: inCat.filter((c) => c.dataset.status === 'done').length,
+          plan: inCat.filter((c) => c.dataset.status === 'plan').length
+        };
+        Object.entries(counts).forEach(([k, v]) => {
+          const el = document.querySelector(`[data-status-count="${k}"]`);
+          if (el) el.textContent = String(v);
+        });
+      }
+
+      function applySort() {
+        const sorted = [...cards].sort((a, b) => {
+          if (state.sort === 'az') {
+            return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+          }
+          if (state.sort === 'newest') {
+            const diff = Number(b.dataset.year || 0) - Number(a.dataset.year || 0);
+            return diff !== 0 ? diff : (a.dataset.title || '').localeCompare(b.dataset.title || '');
+          }
+          return Number(a.dataset.order || 0) - Number(b.dataset.order || 0);
+        });
+        const frag = document.createDocumentFragment();
+        sorted.forEach((el) => frag.appendChild(el));
+        grid.appendChild(frag);
+      }
+
+      function render() {
+        tabBtns.forEach((btn) => {
+          const active = btn.dataset.cat === state.cat;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+
+        statusBtns.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.status === state.status);
+        });
+
+        viewBtns.forEach((btn) => {
+          const active = btn.dataset.view === state.view;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+
+        grid.classList.toggle('view-list', state.view === 'list');
+        updateStatusCounts();
+
+        const q = state.query.trim().toLowerCase();
+        let shown = 0;
+
+        cards.forEach((card) => {
+          const matchCat = state.cat === 'all' || card.dataset.cat === state.cat;
+          const matchStatus = state.status === 'all' || card.dataset.status === state.status;
+          const matchQuery = !q || (card.dataset.search || '').includes(q);
+          const visible = matchCat && matchStatus && matchQuery;
+
+          card.hidden = !visible;
+          if (visible) shown++;
+        });
+
+        visibleCountEl.textContent = `${shown} shown`;
+        emptyState.hidden = shown > 0;
+        syncUrl();
+      }
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.cat = btn.dataset.cat || 'all';
+          render();
+        });
+      });
+
+      statusBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.status = btn.dataset.status || 'all';
+          render();
+        });
+      });
+
+      viewBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.view || 'grid';
+          render();
+        });
+      });
+
+      searchInput.addEventListener('input', () => {
+        state.query = searchInput.value;
+        render();
+      });
+
+      sortSelect.addEventListener('change', () => {
+        state.sort = sortSelect.value;
+        applySort();
+        render();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        state.cat = 'all';
+        state.status = 'all';
+        state.query = '';
+        state.sort = 'default';
+        searchInput.value = '';
+        sortSelect.value = 'default';
+        applySort();
+        render();
+      });
+
+      randomBtn.addEventListener('click', () => {
+        const visible = cards.filter((c) => !c.hidden);
+        if (!visible.length) return;
+        cards.forEach((c) => c.classList.remove('is-picked'));
+        const choice = visible[Math.floor(Math.random() * visible.length)];
+        choice.classList.add('is-picked');
+        choice.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchInput) {
+          e.preventDefault();
+          searchInput.focus();
+        } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+          searchInput.value = '';
+          state.query = '';
+          searchInput.blur();
+          render();
+        }
+      });
+
+      render();
+    </script>
+  </body>
 </html>
