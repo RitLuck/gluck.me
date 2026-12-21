@@ -74,6 +74,9 @@ title: "My List"
 - Lord of Mysteries
 - Sakamoto Days
 - Frieren: Beyond Journey’s End
+- Bleach: Thousand-Year Blood War
+- Smoking Behind the Supermarket with You (2026)
+- ChainSmoker Cat (2026)
 
 ### 👀 Watching
 
@@ -83,9 +86,8 @@ title: "My List"
 - Kaoru Hana wa Rin to Saku (The Fragrant Flower Blooms with Dignity)
 - Witch Hat Atelier
 - Kanojo, Okarishimasu 4th Season (Rent-a-Girlfriend) Season 4
-- ChainSmoker Cat (2026)
-- Smoking Behind the Supermarket with You (2026)
-- Bleach: Thousand-Year Blood War
+- The Apothecary Diaries 
+
 
 ### 📺 Plan to Watch
 
@@ -200,15 +202,17 @@ title: "My List"
 - The Ordinary Jackpot (2026)
 - Can this Love Be Translated (2026)
 - Teach You A Lesson (2026)
+- The Atypical Family (2024)
+- Doctor X (2026)
 
 ### 👀 Currently Watching
 
 - The Apartment Job (2026)
 - Vincenzo (2026)
 - My Bias My Boss (2026)
-- Doctor X (2026)
 - 100 Days of Deception (2026)
-- The Atypical Family (2024)
+- Start-Up (2020)
+
 
 ### 📝 Plan to Watch
 
