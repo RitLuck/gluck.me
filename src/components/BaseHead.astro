@@ -56,16 +56,26 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 <!-- Restore saved theme preferences before first paint -->
 <script is:inline>
 	try {
-		const raw = localStorage.getItem('girishluck_theme_prefs_v1');
-		if (raw) {
-			const p = JSON.parse(raw);
-			const root = document.documentElement;
+		const root = document.documentElement;
+		const isTrips = /\/explory(\/|$)/.test(window.location.pathname);
+
+		if (isTrips) {
+			root.dataset.tpDisabled = 'true';
+			delete root.dataset.tpMode;
+		} else {
+			delete root.dataset.tpDisabled;
+			const raw = localStorage.getItem('girishluck_theme_prefs_v1');
+			const p = raw ? JSON.parse(raw) : {};
+
 			const hue = typeof p.hue === 'number' ? p.hue : 235;
-			const isOverlay = p.mode === 'overlay';
+			const mode = p.mode || 'banner';
+			const isOverlay = mode === 'overlay';
 			const cardOpacity = typeof p.cardOpacity === 'number' ? p.cardOpacity : 60;
 			const alpha = isOverlay ? cardOpacity / 100 : 1;
 			const cardTint = p.cardTint === true;
 			const cardBorder = p.cardBorder !== false;
+			const wpOpacity = typeof p.wpOpacity === 'number' ? p.wpOpacity : 92;
+			const wpBlur = typeof p.wpBlur === 'number' ? p.wpBlur : 10;
 
 			root.style.setProperty('--theme-hue', String(hue));
 			root.style.setProperty('--accent', `hsl(${hue}, 86%, 74%)`);
@@ -83,9 +93,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 			root.style.setProperty(
 				'--term-bg',
 				cardTint
-					? `hsla(${hue}, 28%, 9%, ${Math.min(1, alpha + 0.08)})`
+					? `hsla(${hue}, 28%, 9%, ${alpha})`
 					: isOverlay
-						? `rgba(12, 14, 20, ${Math.min(1, alpha + 0.08)})`
+						? `rgba(12, 14, 20, ${alpha})`
 						: '#0c0e14'
 			);
 			root.style.setProperty(
@@ -97,19 +107,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 					: 'transparent'
 			);
 
-			if (typeof p.wpOpacity === 'number') {
-				root.style.setProperty('--wp-opacity', String(p.wpOpacity / 100));
-			}
-			if (typeof p.wpBlur === 'number') {
-				root.style.setProperty('--wp-blur', `${p.wpBlur}px`);
-			}
+			root.style.setProperty('--wp-opacity', String(wpOpacity / 100));
+			root.style.setProperty('--wp-blur', `${wpBlur}px`);
 
-			if (p.mode) root.dataset.tpMode = p.mode;
+			root.dataset.tpMode = mode;
 			root.dataset.cardBorder = cardBorder ? 'on' : 'off';
 			root.dataset.cardTint = cardTint ? 'on' : 'off';
-			if (typeof p.wpTitle === 'boolean') root.dataset.wpTitle = p.wpTitle ? 'on' : 'off';
-			if (typeof p.wpFade === 'boolean') root.dataset.wpFade = p.wpFade ? 'on' : 'off';
-			if (typeof p.petals === 'boolean') root.dataset.petals = p.petals ? 'on' : 'off';
+			root.dataset.wpTitle = p.wpTitle === false ? 'off' : 'on';
+			root.dataset.wpFade = p.wpFade === false ? 'off' : 'on';
+			root.dataset.petals = p.petals === false ? 'off' : 'on';
 		}
 	} catch {
 		// Ignore storage access or parse errors

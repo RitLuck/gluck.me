@@ -357,14 +357,29 @@ const {
   let activeSlot: 'a' | 'b' = 'a';
   let currentWpIndex = 0;
 
+  function syncTripsDisabledFlag() {
+    const isTrips = /\/explory(\/|$)/.test(window.location.pathname);
+    if (isTrips) {
+      document.documentElement.dataset.tpDisabled = 'true';
+      if (slideshowTimer !== null) {
+        window.clearInterval(slideshowTimer);
+        slideshowTimer = null;
+      }
+    } else {
+      delete document.documentElement.dataset.tpDisabled;
+    }
+  }
+
   function initThemePanel() {
+    syncTripsDisabledFlag();
+
     const control = document.querySelector<HTMLElement>('[data-tp-control]');
     if (!control || control.dataset.bound === 'true') return;
     control.dataset.bound = 'true';
 
     const wallpapers: string[] = JSON.parse(control.dataset.wallpapers || '[]');
     const defaultHue = Number(control.dataset.defaultHue ?? 235);
-    const defaultMode = (control.dataset.defaultMode as WallpaperMode) || 'solid';
+    const defaultMode = (control.dataset.defaultMode as WallpaperMode) || 'banner';
     const slideshowSec = Math.max(5, Number(control.dataset.slideshowSec ?? 15));
 
     const defaults = makeDefaults(defaultHue, defaultMode);
@@ -694,25 +709,6 @@ const {
 </script>
 
 <style>
-
-@media (max-width: 768px) {
-  .tp-popover {
-    position: fixed;
-    top: 3.75rem;
-    left: 0.75rem;
-    right: 0.75rem;
-    width: auto;
-    max-width: 360px;
-    max-height: calc(100dvh - 4.75rem);
-    overflow-y: auto;
-    margin-left: auto;
-    transform-origin: top center;
-  }
-
-  :global(html[data-tp-mode='banner'] .tp-hero-banner) {
-    height: clamp(240px, 38vh, 340px);
-  }
-}
   .tp-control {
     position: relative;
     display: inline-flex;
@@ -1174,6 +1170,26 @@ const {
     opacity: 0 !important;
   }
 
+  /* Inner pages without a hero banner still show the wallpaper in Banner mode */
+  :global(html[data-tp-mode='banner']:not([data-tp-disabled='true']):not(:has(#tp-hero-banner)) #tp-wallpaper) {
+    opacity: 1 !important;
+  }
+
+  :global(html[data-tp-mode='banner']:not([data-tp-disabled='true']):not(:has(#tp-hero-banner)) #tp-wallpaper .tp-wp-scrim) {
+    opacity: 1;
+    background: rgba(11, 12, 16, 0.55);
+  }
+
+  /* Keep ./trips (/explory) free of custom wallpaper & petals */
+  :global(html[data-tp-disabled='true'] #tp-wallpaper),
+  :global(html[data-tp-disabled='true'] .petal-layer) {
+    display: none !important;
+  }
+
+  :global(html[data-tp-disabled='true'][data-tp-mode] body) {
+    background-color: var(--bg, #0b0c10) !important;
+  }
+
   :global(.tp-hero-banner) {
     display: flex;
     align-items: center;
@@ -1295,5 +1311,25 @@ const {
 
   :global(html[data-tp-mode='overlay'] .terminal-body) {
     background: transparent !important;
+  }
+
+  /* --- Mobile Overrides (kept last so they override desktop rules) --- */
+  @media (max-width: 768px) {
+    .tp-popover {
+      position: fixed;
+      top: 3.75rem;
+      left: 0.75rem;
+      right: 0.75rem;
+      width: auto;
+      max-width: 360px;
+      max-height: calc(100dvh - 4.75rem);
+      overflow-y: auto;
+      margin-left: auto;
+      transform-origin: top center;
+    }
+
+    :global(html[data-tp-mode='banner'] .tp-hero-banner) {
+      height: clamp(240px, 38vh, 340px);
+    }
   }
 </style>

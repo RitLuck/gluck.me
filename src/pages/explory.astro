@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import ExploryMap from '../components/ExploryMap.astro';
+import ChristmasMode from '../components/ChristmasMode.astro';
 import { SITE_TITLE } from '../consts';
 
 const photosCollection = await getCollection('photos');
@@ -20,12 +21,41 @@ const photosData = photosCollection.flatMap(entry =>
 				padding: 0;
 				width: 100vw;
 				height: 100vh;
+				height: 100dvh;
 				overflow: hidden;
 				background-color: #0f0f11;
+			}
+
+			/* Floating snow toggle over the map (matches index.astro style) */
+			.xmas-corner {
+				position: fixed;
+				top: 1rem;
+				right: 1rem;
+				z-index: 9995;
+				display: flex;
+				align-items: center;
+				padding: 0.2rem;
+				background: rgba(11, 12, 16, 0.72);
+				backdrop-filter: blur(8px);
+				-webkit-backdrop-filter: blur(8px);
+				border: 1px solid rgba(255, 255, 255, 0.1);
+				border-radius: 999px;
+				box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+			}
+
+			@media (max-width: 768px) {
+				.xmas-corner {
+					top: 0.75rem;
+					right: 0.75rem;
+				}
 			}
 		</style>
 	</head>
 	<body>
+		<div class="xmas-corner">
+			<ChristmasMode />
+		</div>
+
 		<ExploryMap photosData={photosData} />
 	</body>
 </html>

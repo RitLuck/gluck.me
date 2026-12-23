@@ -83,16 +83,57 @@ const sections = categories
     <BaseHead title="My List" description="Anime, manga, and K-dramas." />
     <style>
       body {
-        background: #0f0f11;
+        background-color: var(--bg, #0f0f11);
         color: #e4e4e7;
         margin: 0;
       }
 
       .wrap {
+        position: relative;
+        z-index: 1;
+        box-sizing: border-box;
         max-width: 680px;
         margin: 3rem auto 6rem;
         padding: 0 1.5rem;
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      /* Readable frosted backdrop in wallpaper modes (keeps Solid mode unchanged) */
+      :global(html[data-tp-mode='banner']) .wrap,
+      :global(html[data-tp-mode='fullscreen']) .wrap {
+        background: rgba(11, 12, 16, 0.62);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 2rem 1.75rem;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+      }
+
+      :global(html[data-tp-mode='overlay']) .wrap {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 2rem 1.75rem;
+        backdrop-filter: blur(var(--wp-blur, 10px));
+        -webkit-backdrop-filter: blur(var(--wp-blur, 10px));
+      }
+
+      :global(html[data-tp-mode='banner']) .total,
+      :global(html[data-tp-mode='fullscreen']) .total,
+      :global(html[data-tp-mode='overlay']) .total,
+      :global(html[data-tp-mode='banner']) .group-label,
+      :global(html[data-tp-mode='fullscreen']) .group-label,
+      :global(html[data-tp-mode='overlay']) .group-label,
+      :global(html[data-tp-mode='banner']) .year,
+      :global(html[data-tp-mode='fullscreen']) .year,
+      :global(html[data-tp-mode='overlay']) .year {
+        color: #a1a1aa;
+      }
+
+      :global(html[data-tp-mode='banner']) .idx,
+      :global(html[data-tp-mode='fullscreen']) .idx,
+      :global(html[data-tp-mode='overlay']) .idx {
+        color: #71717a;
       }
 
       [hidden] {
@@ -117,6 +158,20 @@ const sections = categories
         letter-spacing: -0.02em;
       }
 
+      /* Compact snowcap tuned for 1.25rem monospace heading */
+      h1.xmas-cap {
+        width: fit-content;
+        line-height: 1.1;
+      }
+
+      h1.xmas-cap::before {
+        top: -6px;
+        left: -3px;
+        right: -3px;
+        height: 9px;
+        z-index: 2;
+      }
+
       .total {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 0.78rem;
@@ -137,7 +192,8 @@ const sections = categories
 
       nav {
         display: flex;
-        gap: 1.25rem;
+        flex-wrap: wrap;
+        gap: 0.85rem 1.25rem;
       }
 
       .tab {
@@ -167,7 +223,7 @@ const sections = categories
         right: 0;
         bottom: -0.25rem;
         height: 1.5px;
-        background: #818cf8;
+        background: var(--accent, #818cf8);
       }
 
       #q {
@@ -185,12 +241,12 @@ const sections = categories
       }
 
       #q::placeholder {
-        color: #52525b;
+        color: #71717a;
       }
 
       #q:focus {
         width: 210px;
-        border-bottom-color: #818cf8;
+        border-bottom-color: var(--accent, #818cf8);
         text-align: left;
       }
 
@@ -205,7 +261,7 @@ const sections = categories
         font-size: 0.78rem;
         text-transform: uppercase;
         letter-spacing: 0.16em;
-        color: #818cf8;
+        color: var(--accent, #818cf8);
       }
 
       .group + .group {
@@ -226,8 +282,8 @@ const sections = categories
         width: 5px;
         height: 5px;
         border-radius: 50%;
-        background: #818cf8;
-        box-shadow: 0 0 8px rgba(129, 140, 248, 0.8);
+        background: var(--accent, #818cf8);
+        box-shadow: 0 0 8px var(--accent, rgba(129, 140, 248, 0.8));
       }
 
       /* Tracklist Ledger */
@@ -292,7 +348,19 @@ const sections = categories
         margin-top: 3rem;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 0.82rem;
-        color: #52525b;
+        color: #71717a;
+      }
+
+      @media (max-width: 720px) {
+        .wrap {
+          margin: 1.5rem 0.75rem 4rem;
+        }
+
+        :global(html[data-tp-mode='banner']) .wrap,
+        :global(html[data-tp-mode='fullscreen']) .wrap,
+        :global(html[data-tp-mode='overlay']) .wrap {
+          padding: 1.4rem 1.05rem;
+        }
       }
 
       @media (max-width: 480px) {
@@ -317,7 +385,7 @@ const sections = categories
     <Header />
     <main class="wrap">
       <div class="top">
-        <h1>~/mylist</h1>
+        <h1 class="xmas-cap">~/mylist</h1>
         <span class="total" id="total">{items.length} entries</span>
       </div>
 
