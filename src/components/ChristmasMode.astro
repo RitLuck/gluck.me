@@ -1254,7 +1254,11 @@ const {
 
     trigger.addEventListener('click', (e) => {
       e.stopPropagation();
-      setOpen(!popoverOpen);
+      if (!state.enabled) {
+        toggleBtn.click();
+      } else {
+        setOpen(!popoverOpen);
+      }
     });
 
     slider.addEventListener('input', () => {
