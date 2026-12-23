@@ -6,6 +6,7 @@ import MascotGif from '../components/MascotGif.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import { getCollection } from 'astro:content';
 import ChristmasMode from '../components/ChristmasMode.astro';
+import ThemePanel from '../components/ThemePanel.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -47,18 +48,22 @@ const posts = (await getCollection('blog'))
                 flex-direction: column;
             }
 
-            /* --- Floating Snowflake Toggle --- */
+            /* --- Floating Theme & Snow Controls --- */
             .xmas-corner {
                 position: fixed;
                 top: 1rem;
                 right: 1.25rem;
                 z-index: 9995;
+                display: flex;
+                align-items: center;
+                gap: 0.35rem;
             }
 
             @media (max-width: 768px) {
                 .xmas-corner {
                     top: 0.75rem;
                     right: 0.75rem;
+                    padding: 0.2rem 0.35rem;
                     background: rgba(11, 12, 16, 0.72);
                     backdrop-filter: blur(8px);
                     -webkit-backdrop-filter: blur(8px);
@@ -406,9 +411,27 @@ const posts = (await getCollection('blog'))
             <BackgroundCanvas />
         </div>
 
-        <!-- Christmas Mode Toggle -->
+        <!-- Theme Panel & Christmas Mode Toggle -->
         <div class="xmas-corner">
+            <ThemePanel
+                wallpapers={[
+                    `${base}/wallpapers/banner.png`,
+                    // Add more images from public/wallpapers/ here, e.g.:
+                    // `${base}/wallpapers/bg1.webp`,
+                ]}
+            />
             <ChristmasMode />
+        </div>
+
+        <!-- Hero Banner (only visible in Banner wallpaper mode) -->
+        <div class="tp-hero-banner" id="tp-hero-banner">
+            <div class="tp-hero-img" data-hero-slot="a"></div>
+            <div class="tp-hero-img" data-hero-slot="b"></div>
+            <div class="tp-hero-scrim"></div>
+            <div class="tp-hero-content">
+                <h1 class="xmas-cap">Welcome to my small corner of the web!</h1>
+                <p>Cloud notes, travel logs &amp; late-night obsessions.</p>
+            </div>
         </div>
 
         <div class="page-layout">

@@ -52,3 +52,66 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
+
+<!-- Restore saved theme preferences before first paint -->
+<script is:inline>
+	try {
+		const raw = localStorage.getItem('girishluck_theme_prefs_v1');
+		if (raw) {
+			const p = JSON.parse(raw);
+			const root = document.documentElement;
+			const hue = typeof p.hue === 'number' ? p.hue : 235;
+			const isOverlay = p.mode === 'overlay';
+			const cardOpacity = typeof p.cardOpacity === 'number' ? p.cardOpacity : 60;
+			const alpha = isOverlay ? cardOpacity / 100 : 1;
+			const cardTint = p.cardTint === true;
+			const cardBorder = p.cardBorder !== false;
+
+			root.style.setProperty('--theme-hue', String(hue));
+			root.style.setProperty('--accent', `hsl(${hue}, 86%, 74%)`);
+			root.style.setProperty('--accent-strong', `hsl(${hue}, 78%, 68%)`);
+			root.style.setProperty('--accent-soft', `hsla(${hue}, 68%, 68%, 0.16)`);
+
+			root.style.setProperty(
+				'--card-bg',
+				cardTint
+					? `hsla(${hue}, 28%, 13%, ${alpha})`
+					: isOverlay
+						? `rgba(21, 23, 34, ${alpha})`
+						: '#151722'
+			);
+			root.style.setProperty(
+				'--term-bg',
+				cardTint
+					? `hsla(${hue}, 28%, 9%, ${Math.min(1, alpha + 0.08)})`
+					: isOverlay
+						? `rgba(12, 14, 20, ${Math.min(1, alpha + 0.08)})`
+						: '#0c0e14'
+			);
+			root.style.setProperty(
+				'--border',
+				cardBorder
+					? cardTint
+						? `hsla(${hue}, 45%, 65%, 0.24)`
+						: '#232636'
+					: 'transparent'
+			);
+
+			if (typeof p.wpOpacity === 'number') {
+				root.style.setProperty('--wp-opacity', String(p.wpOpacity / 100));
+			}
+			if (typeof p.wpBlur === 'number') {
+				root.style.setProperty('--wp-blur', `${p.wpBlur}px`);
+			}
+
+			if (p.mode) root.dataset.tpMode = p.mode;
+			root.dataset.cardBorder = cardBorder ? 'on' : 'off';
+			root.dataset.cardTint = cardTint ? 'on' : 'off';
+			if (typeof p.wpTitle === 'boolean') root.dataset.wpTitle = p.wpTitle ? 'on' : 'off';
+			if (typeof p.wpFade === 'boolean') root.dataset.wpFade = p.wpFade ? 'on' : 'off';
+			if (typeof p.petals === 'boolean') root.dataset.petals = p.petals ? 'on' : 'off';
+		}
+	} catch {
+		// Ignore storage access or parse errors
+	}
+</script>
