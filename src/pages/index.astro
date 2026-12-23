@@ -328,6 +328,42 @@ const posts = (await getCollection('blog'))
                 visibility: hidden;
             }
 
+            /* --- Snow Cap Sizing --- */
+            .sidebar-nav .nav-link.xmas-cap {
+                width: fit-content;
+                line-height: 1.1;
+            }
+
+            .intro-header h1.xmas-cap {
+                width: fit-content;
+                line-height: 1.05;
+                margin-top: 0.6rem;
+            }
+
+            html[data-xmas='on'] .sidebar-nav,
+            html[data-xmas='on'] .sub-nav {
+                gap: 0.65rem;
+            }
+
+            /* Pull snow down onto the top edge of the sidebar text */
+            .sidebar-nav .nav-link.xmas-cap::before {
+                top: -1px;
+                left: -2px;
+                right: -2px;
+                height: 7px;
+                z-index: 1;
+            }
+
+            /* Pull snow down onto the main Pixelify heading */
+            .intro-header h1.xmas-cap::before {
+                top: 2px;
+                left: -4px;
+                right: -4px;
+                height: 14px;
+                z-index: 1;
+            }
+
+            /* --- Terminal --- */
             .terminal-line {
                 display: flex;
                 align-items: baseline;
@@ -386,16 +422,16 @@ const posts = (await getCollection('blog'))
                 />
 
                 <nav class="sidebar-nav">
-                    <a href={`${base}/`} class="nav-link active">&gt; home</a>
-                    <a href={`${base}/blog`} class="nav-link">./blog</a>
+                    <a href={`${base}/`} class="nav-link active xmas-cap">&gt; home</a>
+                    <a href={`${base}/blog`} class="nav-link xmas-cap">./blog</a>
                     <div class="sub-nav">
-                        <a href={`${base}/blog/technical`} class="nav-link">./technical</a>
-                        <a href={`${base}/blog/personal`} class="nav-link">./personal</a>
+                        <a href={`${base}/blog/technical`} class="nav-link xmas-cap">./technical</a>
+                        <a href={`${base}/blog/personal`} class="nav-link xmas-cap">./personal</a>
                     </div>
-                    <a href={`${base}/explory`} class="nav-link">./trips</a>
-                    <a href={`${base}/my-list`} class="nav-link">./my list</a>
-                    <a href={`${base}/resume.pdf`} target="_blank" rel="noopener noreferrer" class="nav-link">./resume.pdf</a>
-                    <a href={`${base}/about`} class="nav-link">whoami</a>
+                    <a href={`${base}/explory`} class="nav-link xmas-cap">./trips</a>
+                    <a href={`${base}/my-list`} class="nav-link xmas-cap">./my list</a>
+                    <a href={`${base}/resume.pdf`} target="_blank" rel="noopener noreferrer" class="nav-link xmas-cap">./resume.pdf</a>
+                    <a href={`${base}/about`} class="nav-link xmas-cap">whoami</a>
                 </nav>
 
                 <MascotGif />
@@ -404,7 +440,7 @@ const posts = (await getCollection('blog'))
             <!-- Main Content Area -->
             <main class="main-content">
                 <section class="intro-header">
-                    <h1>Welcome to my small corner of the web!</h1>
+                    <h1 class="xmas-cap">Welcome to my small corner of the web!</h1>
 
                     <!-- Dynamic Terminal Card -->
                     <div class="terminal-card">
