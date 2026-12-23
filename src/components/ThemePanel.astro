@@ -694,6 +694,25 @@ const {
 </script>
 
 <style>
+
+@media (max-width: 768px) {
+  .tp-popover {
+    position: fixed;
+    top: 3.75rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+    max-width: 360px;
+    max-height: calc(100dvh - 4.75rem);
+    overflow-y: auto;
+    margin-left: auto;
+    transform-origin: top center;
+  }
+
+  :global(html[data-tp-mode='banner'] .tp-hero-banner) {
+    height: clamp(240px, 38vh, 340px);
+  }
+}
   .tp-control {
     position: relative;
     display: inline-flex;

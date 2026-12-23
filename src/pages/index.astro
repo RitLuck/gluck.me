@@ -60,18 +60,6 @@ const posts = (await getCollection('blog'))
                 gap: 0.35rem;
             }
 
-            @media (max-width: 768px) {
-                .xmas-corner {
-                    top: 0.75rem;
-                    right: 0.75rem;
-                    padding: 0.2rem 0.35rem;
-                    background: rgba(11, 12, 16, 0.72);
-                    backdrop-filter: blur(8px);
-                    -webkit-backdrop-filter: blur(8px);
-                    border-radius: 999px;
-                }
-            }
-
             .page-layout {
                 position: relative;
                 z-index: 1;
@@ -85,14 +73,6 @@ const posts = (await getCollection('blog'))
                 box-sizing: border-box;
             }
 
-            @media (max-width: 768px) {
-                .page-layout {
-                    flex-direction: column;
-                    gap: 2rem;
-                    padding: 2rem 1rem 4rem;
-                }
-            }
-
             /* --- Sidebar --- */
             .sidebar {
                 width: 180px;
@@ -100,12 +80,6 @@ const posts = (await getCollection('blog'))
                 display: flex;
                 flex-direction: column;
                 gap: 1.5rem;
-            }
-
-            @media (max-width: 768px) {
-                .sidebar {
-                    width: 100%;
-                }
             }
 
             .sidebar-avatar {
@@ -317,6 +291,80 @@ const posts = (await getCollection('blog'))
                 font-size: 0.85rem;
                 color: var(--text-muted);
                 font-family: ui-monospace, monospace;
+            }
+
+            /* --- Mobile Responsive Layout --- */
+            @media (max-width: 768px) {
+                .xmas-corner {
+                    top: 0.75rem;
+                    right: 0.75rem;
+                    padding: 0.2rem 0.35rem;
+                    background: rgba(11, 12, 16, 0.72);
+                    backdrop-filter: blur(8px);
+                    -webkit-backdrop-filter: blur(8px);
+                    border-radius: 999px;
+                }
+
+                .page-layout {
+                    flex-direction: column;
+                    gap: 1.5rem;
+                    padding: 4rem 1rem 3.5rem;
+                }
+
+                :global(html[data-tp-mode='banner']) .page-layout {
+                    padding-top: 1.5rem;
+                }
+
+                .sidebar {
+                    width: 100%;
+                    gap: 1rem;
+                }
+
+                .sidebar-avatar {
+                    width: 88px;
+                    height: 88px;
+                    border-radius: 12px;
+                }
+
+                .sidebar-nav {
+                    flex-direction: row;
+                    flex-wrap: wrap;
+                    gap: 0.5rem 0.9rem;
+                    font-size: 0.95rem;
+                }
+
+                .sub-nav {
+                    flex-direction: row;
+                    flex-wrap: wrap;
+                    padding-left: 0;
+                    gap: 0.5rem 0.9rem;
+                    font-size: 0.9rem;
+                }
+
+                .intro-header h1 {
+                    font-size: clamp(1.55rem, 6vw, 2.2rem);
+                }
+
+                .terminal-body {
+                    padding: 1rem;
+                    font-size: 0.82rem;
+                    min-height: 150px;
+                    overflow-wrap: anywhere;
+                }
+
+                .card {
+                    padding: 1.15rem;
+                }
+
+                .post-item {
+                    flex-direction: column;
+                    gap: 0.2rem;
+                }
+
+                .post-date {
+                    font-size: 0.78rem;
+                    white-space: nowrap;
+                }
             }
         </style>
 
