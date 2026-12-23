@@ -1,6 +1,7 @@
 ---
 import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
+import ChristmasMode from './ChristmasMode.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
@@ -26,20 +27,23 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 			<HeaderLink href="/explory">📷 Photography</HeaderLink>
 			<HeaderLink href="/my-list">🎬 My List</HeaderLink>
 			<HeaderLink href="/about">👤 whoami</HeaderLink>
+
+			<span class="nav-sep" aria-hidden="true"></span>
+			<ChristmasMode />
 		</div>
 	</nav>
 </header>
 
 <style>
 	.glass-header {
-	position: sticky;
-	top: 0;
-	z-index: 100;
-	width: 100%;
-	background: rgba(5, 5, 5, 0.8) !important;
-	backdrop-filter: blur(12px);
-	-webkit-backdrop-filter: blur(12px);
-	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		position: sticky;
+		top: 0;
+		z-index: 9995;
+		width: 100%;
+		background: rgba(5, 5, 5, 0.8) !important;
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 	}
 
 	nav {
@@ -84,6 +88,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		background: rgba(255, 255, 255, 0.1);
 	}
 
+	.nav-sep {
+		width: 1px;
+		height: 18px;
+		background: rgba(255, 255, 255, 0.14);
+	}
+
 	/* Dropdown for Blog */
 	.dropdown {
 		position: relative;
@@ -99,7 +109,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		background: #18181b;
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-radius: 8px;
-		box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+		box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
 		padding: 0.5rem 0;
 		z-index: 110;
 	}

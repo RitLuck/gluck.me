@@ -1,0 +1,1557 @@
+---
+interface Props {
+  /** Default state on a visitor's first load (before localStorage is saved). */
+  defaultEnabled?: boolean;
+  /** Default snowfall percentage (0-100). */
+  defaultIntensity?: number;
+  /** Text displayed during the frost shatter intro. */
+  greeting?: string;
+}
+
+const {
+  defaultEnabled = true,
+  defaultIntensity = 80,
+  greeting = 'MERRY CHRISTMAS'
+} = Astro.props;
+---
+
+<div
+  class="xmas-control"
+  data-xmas-control
+  data-default-enabled={String(defaultEnabled)}
+  data-default-intensity={String(defaultIntensity)}
+  data-greeting={greeting}
+>
+  <button
+    type="button"
+    class="xmas-trigger"
+    data-xmas-trigger
+    title="Christmas look: options"
+    aria-label="Christmas look: options"
+    aria-expanded="false"
+    aria-haspopup="true"
+  >
+    <svg
+      class="xmas-flake-icon"
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <line x1="12" y1="2" x2="12" y2="22" />
+      <line x1="2" y1="12" x2="22" y2="12" />
+      <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+      <line x1="19.07" y1="4.93" x2="4.93" y2="19.07" />
+      <path d="M9 4l3 3 3-3" />
+      <path d="M9 20l3-3 3 3" />
+      <path d="M4 9l3 3-3 3" />
+      <path d="M20 9l-3 3 3 3" />
+    </svg>
+  </button>
+
+  <div
+    class="xmas-popover"
+    data-xmas-popover
+    role="dialog"
+    aria-label="Christmas look options"
+    aria-hidden="true"
+    inert
+  >
+    <div class="xmas-popover-title">Christmas look</div>
+
+    <div class="xmas-slider-head">
+      <label for="xmas-intensity">Snowfall</label>
+      <span class="xmas-pct" data-xmas-pct>{defaultIntensity}%</span>
+    </div>
+
+    <input
+      id="xmas-intensity"
+      class="xmas-slider"
+      data-xmas-slider
+      type="range"
+      min="0"
+      max="100"
+      step="5"
+      value={defaultIntensity}
+    />
+
+    <p class="xmas-hint">
+      Below Full it snows in showers, with rests in between. Lower is lighter on a phone.
+    </p>
+
+    <button type="button" class="xmas-toggle-btn xmas-cap" data-xmas-toggle>
+      Switch the look off
+    </button>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'girishluck_christmas_look_v1';
+
+  interface XmasState {
+    enabled: boolean;
+    intensity: number;
+  }
+
+  interface Flake {
+    x: number;
+    y: number;
+    r: number;
+    vy: number;
+    vx: number;
+    phase: number;
+    swayAmp: number;
+    swaySpeed: number;
+    alpha: number;
+    blur: boolean;
+    fade: number;
+    melting: boolean;
+    meltAge: number;
+  }
+
+  interface Shard {
+    pts: Array<[number, number]>;
+    cx: number;
+    cy: number;
+    vx: number;
+    vy: number;
+    rotSpeed: number;
+    flipSpeed: number;
+    gravity: number;
+    delay: number;
+  }
+
+  interface CrackGeometry {
+    shards: Shard[];
+    cx: number;
+    cy: number;
+    rays: number;
+    ringScales: number[];
+    vertices: Array<Array<[number, number]>>;
+    splitEdges: Array<[[number, number], [number, number], number]>;
+  }
+
+  interface Spark {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    size: number;
+    maxLife: number;
+  }
+
+  interface Rivulet {
+    x: number;
+    startY: number;
+    speed: number;
+    accel: number;
+    maxTrail: number;
+    radius: number;
+    wobbleAmp: number;
+    wobbleFreq: number;
+    seed: number;
+    releasedAt: number | null;
+  }
+
+  interface CondensationBead {
+    x: number;
+    y: number;
+    r: number;
+    driftSpeed: number;
+    delay: number;
+    alpha: number;
+  }
+
+  interface ActiveTransition {
+    cancel: () => void;
+  }
+
+  interface MeltSignal {
+    active: boolean;
+    frontY: number;
+  }
+
+  const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+  const easeInCubic = (t: number) => t * t * t;
+  const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
+  const easeInOutCubic = (t: number) =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  function loadState(defaultEnabled: boolean, defaultIntensity: number): XmasState {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.enabled === 'boolean' && typeof parsed.intensity === 'number') {
+          return {
+            enabled: parsed.enabled,
+            intensity: Math.max(0, Math.min(100, Math.round(parsed.intensity)))
+          };
+        }
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+    return { enabled: defaultEnabled, intensity: defaultIntensity };
+  }
+
+  function saveState(state: XmasState) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+
+  function getOrCreateCanvas(id: string, zIndex: string): HTMLCanvasElement {
+    let canvas = document.getElementById(id) as HTMLCanvasElement | null;
+    if (!canvas) {
+      canvas = document.createElement('canvas');
+      canvas.id = id;
+      Object.assign(canvas.style, {
+        position: 'fixed',
+        inset: '0',
+        width: '100vw',
+        height: '100vh',
+        pointerEvents: 'none',
+        zIndex
+      });
+      document.body.appendChild(canvas);
+    }
+    return canvas;
+  }
+
+  // --- Procedural Frost Artwork ---
+  function drawFrostBranch(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    angle: number,
+    length: number,
+    alpha: number
+  ) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+    ctx.lineWidth = Math.max(0.8, length * 0.008);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(length, 0);
+    ctx.stroke();
+
+    const steps = Math.max(10, Math.floor(length / 9));
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const px = length * t;
+      const needleLen =
+        length * 0.24 * Math.sin(t * Math.PI * 0.92 + 0.15) * (0.75 + Math.random() * 0.4);
+      const needleAlpha = alpha * (0.45 + 0.45 * (1 - t * 0.4));
+
+      ctx.strokeStyle = `rgba(240, 249, 255, ${needleAlpha})`;
+      ctx.lineWidth = Math.max(0.55, length * 0.0042);
+
+      for (const side of [-1, 1]) {
+        const na = side * (0.58 + Math.random() * 0.22);
+        const nx = px + Math.cos(na) * needleLen;
+        const ny = Math.sin(na) * needleLen;
+        ctx.beginPath();
+        ctx.moveTo(px, 0);
+        ctx.lineTo(nx, ny);
+        ctx.stroke();
+
+        if (needleLen > 24 && i % 2 === 0) {
+          ctx.save();
+          ctx.lineWidth = 0.45;
+          for (const subT of [0.45, 0.72]) {
+            const sx = px + Math.cos(na) * needleLen * subT;
+            const sy = Math.sin(na) * needleLen * subT;
+            const subLen = needleLen * 0.3;
+            const sa = na + side * 0.52;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(sx + Math.cos(sa) * subLen, sy + Math.sin(sa) * subLen);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawCenterSnowflake(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    radius: number
+  ) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.shadowColor = 'rgba(15, 55, 110, 0.32)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 4;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const armWidth = Math.max(3, radius * 0.055);
+
+    for (let i = 0; i < 6; i++) {
+      ctx.save();
+      ctx.rotate((i * Math.PI) / 3);
+
+      ctx.lineWidth = armWidth;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -radius);
+      ctx.stroke();
+
+      const branches = [
+        { pos: 0.36, len: 0.36, angle: 0.92 },
+        { pos: 0.62, len: 0.28, angle: 0.95 },
+        { pos: 0.82, len: 0.16, angle: 0.95 }
+      ];
+
+      ctx.lineWidth = armWidth * 0.78;
+      for (const b of branches) {
+        const y = -radius * b.pos;
+        const dx = Math.sin(b.angle) * radius * b.len;
+        const dy = -Math.cos(b.angle) * radius * b.len;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(-dx, y + dy);
+        ctx.moveTo(0, y);
+        ctx.lineTo(dx, y + dy);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    ctx.lineWidth = armWidth * 0.7;
+    ctx.beginPath();
+    for (let i = 0; i <= 6; i++) {
+      const a = (i * Math.PI) / 3 - Math.PI / 6;
+      const rx = Math.cos(a) * radius * 0.19;
+      const ry = Math.sin(a) * radius * 0.19;
+      if (i === 0) ctx.moveTo(rx, ry);
+      else ctx.lineTo(rx, ry);
+    }
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function buildFrostCanvas(w: number, h: number, dpr: number, greeting: string): HTMLCanvasElement {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(w * dpr);
+    canvas.height = Math.ceil(h * dpr);
+    const ctx = canvas.getContext('2d')!;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const grad = ctx.createRadialGradient(
+      w * 0.5,
+      h * 0.44,
+      20,
+      w * 0.5,
+      h * 0.5,
+      Math.hypot(w, h) * 0.65
+    );
+    grad.addColorStop(0, '#a3d8fb');
+    grad.addColorStop(0.45, '#6eb6eb');
+    grad.addColorStop(1, '#4893d4');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const sheen = ctx.createLinearGradient(0, h, w, 0);
+    sheen.addColorStop(0, 'rgba(255,255,255,0)');
+    sheen.addColorStop(0.35, 'rgba(255,255,255,0.16)');
+    sheen.addColorStop(0.55, 'rgba(255,255,255,0.03)');
+    sheen.addColorStop(0.75, 'rgba(255,255,255,0.18)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+
+    const baseLen = Math.min(w, h);
+    const edgeFronds: Array<[number, number, number, number, number]> = [
+      [-10, -10, 0.55, baseLen * 0.52, 0.72],
+      [w * 0.14, -15, 1.15, baseLen * 0.48, 0.62],
+      [w * 0.28, -20, 1.38, baseLen * 0.36, 0.52],
+      [-15, h * 0.18, 0.18, baseLen * 0.38, 0.6],
+      [w + 10, -10, Math.PI - 0.55, baseLen * 0.54, 0.72],
+      [w * 0.86, -15, Math.PI - 1.18, baseLen * 0.45, 0.62],
+      [w * 0.72, -15, Math.PI - 1.4, baseLen * 0.34, 0.5],
+      [w + 15, h * 0.22, Math.PI - 0.15, baseLen * 0.36, 0.58],
+      [-10, h + 10, -0.62, baseLen * 0.56, 0.74],
+      [w * 0.18, h + 15, -1.25, baseLen * 0.44, 0.6],
+      [w * 0.35, h + 18, -1.48, baseLen * 0.3, 0.48],
+      [-18, h * 0.76, -0.25, baseLen * 0.34, 0.55],
+      [w + 10, h + 10, -Math.PI + 0.62, baseLen * 0.58, 0.74],
+      [w * 0.82, h + 15, -Math.PI + 1.22, baseLen * 0.48, 0.62],
+      [w * 0.68, h + 18, -Math.PI + 1.45, baseLen * 0.32, 0.5],
+      [w + 15, h * 0.72, -Math.PI + 0.22, baseLen * 0.36, 0.55],
+      [w * 0.5, -18, Math.PI / 2 + 0.15, baseLen * 0.22, 0.38],
+      [w * 0.48, h + 18, -Math.PI / 2 - 0.12, baseLen * 0.24, 0.38]
+    ];
+    edgeFronds.forEach(([fx, fy, fa, fl, alpha]) => drawFrostBranch(ctx, fx, fy, fa, fl, alpha));
+
+    const cx = w * 0.5;
+    const cy = h * 0.46;
+    const flakeRadius = Math.max(48, Math.min(w, h) * 0.13);
+    drawCenterSnowflake(ctx, cx, cy - 12, flakeRadius);
+
+    ctx.save();
+    const fontSize = Math.max(15, Math.min(24, w * 0.022));
+    ctx.font = `700 ${fontSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    ctx.fillStyle = '#ffffff';
+    ctx.textBaseline = 'top';
+    ctx.shadowColor = 'rgba(15, 55, 110, 0.4)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 2;
+    const chars = greeting.split('');
+    const spacing = fontSize * 0.42;
+    const totalW =
+      chars.reduce((acc, ch) => acc + ctx.measureText(ch).width, 0) + spacing * (chars.length - 1);
+    let drawX = cx - totalW / 2;
+    const drawY = cy + flakeRadius + 8;
+    for (const ch of chars) {
+      ctx.textAlign = 'left';
+      ctx.fillText(ch, drawX, drawY);
+      drawX += ctx.measureText(ch).width + spacing;
+    }
+    ctx.restore();
+
+    return canvas;
+  }
+
+  function buildCrackGeometry(w: number, h: number): CrackGeometry {
+    const cx = w * 0.5;
+    const cy = h * 0.46;
+    const maxR = Math.hypot(w, h) * 0.72;
+    const rays = 11;
+
+    const angles: number[] = [];
+    for (let i = 0; i < rays; i++) {
+      angles.push((i / rays) * Math.PI * 2 + (Math.random() - 0.5) * 0.22);
+    }
+    angles.sort((a, b) => a - b);
+
+    const ringScales = [0.1, 0.28, 0.56, 1.15];
+    const vertices: Array<Array<[number, number]>> = ringScales.map((rs, rIdx) =>
+      angles.map((a) => {
+        const jitterR = rIdx === ringScales.length - 1 ? 1 : 0.8 + Math.random() * 0.4;
+        const r = maxR * rs * jitterR;
+        return [cx + Math.cos(a) * r, cy + Math.sin(a) * r] as [number, number];
+      })
+    );
+
+    const makeShard = (pts: Array<[number, number]>): Shard => {
+      const scx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+      const scy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+      const dx = scx - cx;
+      const dy = scy - cy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const speed = 320 + (1 - Math.min(dist / maxR, 1)) * 460 + Math.random() * 200;
+      return {
+        pts,
+        cx: scx,
+        cy: scy,
+        vx: (dx / dist) * speed + (Math.random() - 0.5) * 120,
+        vy: (dy / dist) * speed - (130 + Math.random() * 140),
+        rotSpeed: (Math.random() - 0.5) * 2.8,
+        flipSpeed: (Math.random() - 0.5) * 2.6,
+        gravity: 920 + Math.random() * 440,
+        delay: Math.min(0.14, (dist / maxR) * 0.11) + Math.random() * 0.03
+      };
+    };
+
+    const shards: Shard[] = [];
+    const splitEdges: Array<[[number, number], [number, number], number]> = [];
+
+    for (let i = 0; i < rays; i++) {
+      const next = (i + 1) % rays;
+      shards.push(makeShard([[cx, cy], vertices[0][i], vertices[0][next]]));
+
+      for (let r = 0; r < ringScales.length - 1; r++) {
+        const p0 = vertices[r][i];
+        const p1 = vertices[r + 1][i];
+        const p2 = vertices[r + 1][next];
+        const p3 = vertices[r][next];
+
+        if (r === 1 && Math.random() > 0.35) {
+          shards.push(makeShard([p0, p1, p2]));
+          shards.push(makeShard([p0, p2, p3]));
+          splitEdges.push([p0, p2, ringScales[r]]);
+        } else {
+          shards.push(makeShard([p0, p1, p2, p3]));
+        }
+      }
+    }
+
+    return { shards, cx, cy, rays, ringScales, vertices, splitEdges };
+  }
+
+  let activeTransition: ActiveTransition | null = null;
+
+  function cancelActiveTransition() {
+    if (activeTransition) {
+      activeTransition.cancel();
+      activeTransition = null;
+    }
+  }
+
+  // --- Smooth Freeze + Progressive Crack + Drag-Eased Shatter ---
+  function playShatterTransition(greeting: string, onReveal: () => void) {
+    cancelActiveTransition();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onReveal();
+      return;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const maxR = Math.hypot(w, h) * 0.72;
+
+    // Pre-build offscreen frost & geometry before starting the frame timer
+    const frostCanvas = buildFrostCanvas(w, h, dpr, greeting);
+    const geo = buildCrackGeometry(w, h);
+    const sparks: Spark[] = Array.from({ length: 48 }, () => {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 160 + Math.random() * 540;
+      return {
+        x: geo.cx + (Math.random() - 0.5) * 32,
+        y: geo.cy + (Math.random() - 0.5) * 32,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 90,
+        size: 2 + Math.random() * 4.5,
+        maxLife: 0.7 + Math.random() * 0.55
+      };
+    });
+
+    const overlay = document.createElement('canvas');
+    overlay.width = Math.ceil(w * dpr);
+    overlay.height = Math.ceil(h * dpr);
+    Object.assign(overlay.style, {
+      position: 'fixed',
+      inset: '0',
+      width: '100vw',
+      height: '100vh',
+      pointerEvents: 'none',
+      zIndex: '10000'
+    });
+    document.body.appendChild(overlay);
+    const ctx = overlay.getContext('2d')!;
+
+    const tFreezeEnd = 620;
+    const tCrackEnd = 1080;
+    const tTotal = 2350;
+    const drag = 1.65;
+    let rafId: number | null = null;
+    let cancelled = false;
+    let revealed = false;
+
+    const cleanup = () => {
+      cancelled = true;
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      overlay.remove();
+      if (activeTransition?.cancel === cleanup) activeTransition = null;
+    };
+    activeTransition = { cancel: cleanup };
+
+    const traceSeg = (a: [number, number], b: [number, number], t: number) => {
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t);
+    };
+
+    const start = performance.now();
+
+    function frame(now: number) {
+      if (cancelled) return;
+      const elapsed = now - start;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      if (elapsed <= tFreezeEnd) {
+        // Phase 1: radial frost wave crystallizes outward smoothly
+        const p = clamp01(elapsed / tFreezeEnd);
+        const eased = easeOutCubic(p);
+        const radius = maxR * 1.08 * eased;
+        const scale = 1.045 - 0.045 * eased;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(geo.cx, geo.cy, radius, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.globalAlpha = clamp01(p * 1.55);
+        ctx.translate(geo.cx, geo.cy);
+        ctx.scale(scale, scale);
+        ctx.translate(-geo.cx, -geo.cy);
+        ctx.drawImage(frostCanvas, 0, 0, w, h);
+        ctx.restore();
+
+        // Luminous leading freeze rim (multi-pass strokes, zero shadowBlur)
+        const rimAlpha = Math.sin(p * Math.PI) * 0.65;
+        if (rimAlpha > 0.01) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(geo.cx, geo.cy, radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(186, 230, 253, ${rimAlpha * 0.55})`;
+          ctx.lineWidth = 14;
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(255, 255, 255, ${rimAlpha})`;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.restore();
+        }
+      } else if (elapsed <= tCrackEnd) {
+        // Phase 2: fractures race outward along the exact shard seams
+        const p = clamp01((elapsed - tFreezeEnd) / (tCrackEnd - tFreezeEnd));
+        const crackLimit = easeOutQuart(p) * 1.15;
+
+        ctx.drawImage(frostCanvas, 0, 0, w, h);
+
+        const drawCrackPaths = () => {
+          ctx.beginPath();
+          const scales = [0, ...geo.ringScales];
+          for (let i = 0; i < geo.rays; i++) {
+            const chain: Array<[number, number]> = [
+              [geo.cx, geo.cy],
+              geo.vertices[0][i],
+              geo.vertices[1][i],
+              geo.vertices[2][i],
+              geo.vertices[3][i]
+            ];
+            for (let s = 0; s < chain.length - 1; s++) {
+              const d0 = scales[s];
+              const d1 = scales[s + 1];
+              if (crackLimit > d0) {
+                traceSeg(chain[s], chain[s + 1], clamp01((crackLimit - d0) / (d1 - d0)));
+              }
+            }
+          }
+          for (let r = 0; r < geo.ringScales.length; r++) {
+            const d = geo.ringScales[r];
+            if (crackLimit > d) {
+              const ringT = clamp01((crackLimit - d) / 0.14);
+              for (let i = 0; i < geo.rays; i++) {
+                traceSeg(geo.vertices[r][i], geo.vertices[r][(i + 1) % geo.rays], ringT);
+              }
+            }
+          }
+          for (const [p0, p2, d] of geo.splitEdges) {
+            if (crackLimit > d) {
+              traceSeg(p0, p2, clamp01((crackLimit - d) / 0.16));
+            }
+          }
+          ctx.stroke();
+        };
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = `rgba(191, 233, 255, ${0.25 + p * 0.35})`;
+        ctx.lineWidth = 4.5;
+        drawCrackPaths();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${0.5 + p * 0.48})`;
+        ctx.lineWidth = 1.5;
+        drawCrackPaths();
+        ctx.restore();
+
+        // Soft bell-curve gleam before the burst
+        const flashP = clamp01((p - 0.58) / 0.42);
+        if (flashP > 0) {
+          ctx.fillStyle = `rgba(240, 249, 255, ${Math.sin(flashP * Math.PI) * 0.34})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+      } else {
+        // Phase 3: shards break free with drag-eased burst & smooth fade
+        if (!revealed) {
+          revealed = true;
+          onReveal();
+        }
+
+        const shatterSec = (elapsed - tCrackEnd) / 1000;
+        const fade = 1 - easeInCubic(clamp01((shatterSec - 0.45) / 0.8));
+
+        for (const s of geo.shards) {
+          const t = Math.max(0, shatterSec - s.delay);
+          const dragFactor = (1 - Math.exp(-drag * t)) / drag;
+          const dx = s.vx * dragFactor;
+          const dy = s.vy * dragFactor + 0.5 * s.gravity * t * t;
+          if (s.cy + dy > h + 320) continue;
+
+          const rot = s.rotSpeed * dragFactor;
+          const flip = Math.max(0.22, Math.abs(Math.cos(s.flipSpeed * t)));
+
+          ctx.save();
+          ctx.globalAlpha = fade;
+          ctx.translate(s.cx + dx, s.cy + dy);
+          ctx.rotate(rot);
+          ctx.scale(1, flip);
+          ctx.translate(-s.cx, -s.cy);
+
+          ctx.beginPath();
+          ctx.moveTo(s.pts[0][0], s.pts[0][1]);
+          for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i][0], s.pts[i][1]);
+          ctx.closePath();
+
+          ctx.save();
+          ctx.clip();
+          ctx.drawImage(frostCanvas, 0, 0, w, h);
+          const glint = Math.min(0.42, Math.abs(Math.sin(s.flipSpeed * t)) * 0.48);
+          ctx.fillStyle = `rgba(224, 242, 254, ${glint})`;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Drifting crystalline splinters
+        for (const sp of sparks) {
+          if (shatterSec > sp.maxLife) continue;
+          const p = shatterSec / sp.maxLife;
+          const d = (1 - Math.exp(-2.1 * shatterSec)) / 2.1;
+          const sx = sp.x + sp.vx * d;
+          const sy = sp.y + sp.vy * d + 0.5 * 440 * shatterSec * shatterSec;
+          const spAlpha = (1 - easeInCubic(p)) * fade;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(shatterSec * 5.5);
+          ctx.fillStyle = `rgba(240, 249, 255, ${spAlpha})`;
+          ctx.fillRect(-sp.size / 2, -sp.size / 6, sp.size, sp.size / 3);
+          ctx.restore();
+        }
+      }
+
+      if (elapsed < tTotal) {
+        rafId = requestAnimationFrame(frame);
+      } else {
+        cleanup();
+      }
+    }
+
+    rafId = requestAnimationFrame(frame);
+  }
+
+  // --- Warm Thaw / Glass-Melt Transition ---
+  function playMeltTransition(meltSignal: MeltSignal, onComplete: () => void) {
+    cancelActiveTransition();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      meltSignal.active = false;
+      onComplete();
+      return;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    const overlay = document.createElement('canvas');
+    overlay.width = Math.ceil(w * dpr);
+    overlay.height = Math.ceil(h * dpr);
+    Object.assign(overlay.style, {
+      position: 'fixed',
+      inset: '0',
+      width: '100vw',
+      height: '100vh',
+      pointerEvents: 'none',
+      zIndex: '10000'
+    });
+    document.body.appendChild(overlay);
+    const ctx = overlay.getContext('2d')!;
+
+    const rivuletCount = w < 640 ? 18 : 34;
+    const rivulets: Rivulet[] = Array.from({ length: rivuletCount }, (_, i) => {
+      const slot = (i + 0.15 + Math.random() * 0.7) / rivuletCount;
+      return {
+        x: slot * w,
+        startY: Math.random() * (h * 0.28),
+        speed: 95 + Math.random() * 115,
+        accel: 240 + Math.random() * 220,
+        maxTrail: 90 + Math.random() * 150,
+        radius: 2.2 + Math.random() * 2.8,
+        wobbleAmp: 2.5 + Math.random() * 5.5,
+        wobbleFreq: 0.016 + Math.random() * 0.014,
+        seed: Math.random() * Math.PI * 2,
+        releasedAt: null
+      };
+    });
+
+    const beads: CondensationBead[] = Array.from({ length: w < 640 ? 16 : 28 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 1.4 + Math.random() * 2.4,
+      driftSpeed: 12 + Math.random() * 24,
+      delay: 0.08 + Math.random() * 0.55,
+      alpha: 0.35 + Math.random() * 0.4
+    }));
+
+    const tMistIn = 260;
+    const tSweepStart = 180;
+    const tSweepEnd = 1520;
+    const tTotal = 2300;
+
+    meltSignal.active = true;
+    meltSignal.frontY = -60;
+
+    let rafId: number | null = null;
+    let cancelled = false;
+
+    const cleanup = () => {
+      cancelled = true;
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      overlay.remove();
+      if (activeTransition?.cancel === cleanup) activeTransition = null;
+    };
+    activeTransition = { cancel: cleanup };
+
+    const waveY = (x: number, base: number, sec: number) =>
+      base +
+      Math.sin(x * 0.0085 + sec * 1.6) * 20 +
+      Math.sin(x * 0.021 - sec * 1.0) * 9;
+
+    const start = performance.now();
+
+    function frame(now: number) {
+      if (cancelled) return;
+      const elapsed = now - start;
+      const sec = elapsed / 1000;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const mistIn = easeOutCubic(clamp01(elapsed / tMistIn));
+      const sweepP = easeInOutCubic(
+        clamp01((elapsed - tSweepStart) / (tSweepEnd - tSweepStart))
+      );
+      const frontY = -60 + sweepP * (h + 220);
+      meltSignal.frontY = frontY;
+
+      const tailFade = 1 - easeInCubic(clamp01((elapsed - 1650) / (tTotal - 1650)));
+
+      // 1. Retreating frost mist veil below the thaw line
+      if (frontY < h + 80) {
+        const samples = 28;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, h + 10);
+        for (let i = 0; i <= samples; i++) {
+          const sx = (i / samples) * w;
+          ctx.lineTo(sx, waveY(sx, frontY, sec));
+        }
+        ctx.lineTo(w, h + 10);
+        ctx.closePath();
+
+        const frostGrad = ctx.createLinearGradient(0, Math.max(0, frontY), 0, h);
+        frostGrad.addColorStop(0, `rgba(219, 240, 255, ${0.26 * mistIn * tailFade})`);
+        frostGrad.addColorStop(0.28, `rgba(147, 210, 250, ${0.14 * mistIn * tailFade})`);
+        frostGrad.addColorStop(1, `rgba(147, 197, 253, ${0.04 * mistIn * tailFade})`);
+        ctx.fillStyle = frostGrad;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 2. Soft sunlit thaw band hugging the descending wave edge
+      if (elapsed > tSweepStart && frontY < h + 160) {
+        const samples = 30;
+        const bandHeight = 76;
+
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i <= samples; i++) {
+          const sx = (i / samples) * w;
+          const sy = waveY(sx, frontY, sec) - bandHeight;
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        for (let i = samples; i >= 0; i--) {
+          const sx = (i / samples) * w;
+          ctx.lineTo(sx, waveY(sx, frontY, sec) + bandHeight * 0.45);
+        }
+        ctx.closePath();
+
+        const warmGrad = ctx.createLinearGradient(
+          0,
+          frontY - bandHeight,
+          0,
+          frontY + bandHeight * 0.45
+        );
+        const bandAlpha = Math.sin(sweepP * Math.PI) * 0.92 + 0.08;
+        warmGrad.addColorStop(0, 'rgba(255, 224, 178, 0)');
+        warmGrad.addColorStop(0.55, `rgba(253, 212, 160, ${0.18 * bandAlpha * tailFade})`);
+        warmGrad.addColorStop(0.75, `rgba(224, 242, 254, ${0.26 * bandAlpha * tailFade})`);
+        warmGrad.addColorStop(1, 'rgba(186, 230, 253, 0)');
+        ctx.fillStyle = warmGrad;
+        ctx.fill();
+
+        // Crisp glistening edge highlight along the thaw horizon
+        ctx.beginPath();
+        for (let i = 0; i <= samples; i++) {
+          const sx = (i / samples) * w;
+          const sy = waveY(sx, frontY, sec);
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.strokeStyle = `rgba(255, 247, 237, ${0.52 * bandAlpha * tailFade})`;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. Liquid rivulets dripping down the cleared glass
+      for (const rv of rivulets) {
+        const edgeHere = waveY(rv.x, frontY, sec);
+        if (rv.releasedAt === null && edgeHere >= rv.startY) {
+          rv.releasedAt = sec;
+        }
+        if (rv.releasedAt === null) continue;
+
+        const dtRun = sec - rv.releasedAt;
+        const headY = rv.startY + rv.speed * dtRun + 0.5 * rv.accel * dtRun * dtRun;
+        const trailLen = Math.min(rv.maxTrail, headY - rv.startY);
+        const trailTopY = headY - trailLen;
+        if (trailTopY > h + 40) continue;
+
+        const rvAlpha = tailFade * clamp01(1 - (headY - h * 0.92) / (h * 0.35));
+        if (rvAlpha <= 0.01) continue;
+
+        const xAt = (y: number) =>
+          rv.x + Math.sin(y * rv.wobbleFreq + rv.seed) * rv.wobbleAmp;
+
+        // Wet tapering trail
+        const headX = xAt(headY);
+        const trailGrad = ctx.createLinearGradient(0, trailTopY, 0, headY);
+        trailGrad.addColorStop(0, 'rgba(224, 242, 254, 0)');
+        trailGrad.addColorStop(0.65, `rgba(219, 240, 255, ${0.22 * rvAlpha})`);
+        trailGrad.addColorStop(1, `rgba(240, 249, 255, ${0.48 * rvAlpha})`);
+
+        ctx.save();
+        ctx.strokeStyle = trailGrad;
+        ctx.lineWidth = Math.max(1.2, rv.radius * 0.62);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        const segs = 10;
+        for (let i = 0; i <= segs; i++) {
+          const sy = trailTopY + (trailLen * i) / segs;
+          const sx = xAt(sy);
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+
+        // Shiny teardrop head with specular glint
+        ctx.translate(headX, headY);
+        ctx.fillStyle = `rgba(219, 240, 255, ${0.68 * rvAlpha})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rv.radius * 0.85, rv.radius * 1.25, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.9 * rvAlpha})`;
+        ctx.beginPath();
+        ctx.arc(-rv.radius * 0.25, -rv.radius * 0.38, rv.radius * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 4. Tiny evaporating condensation beads
+      for (const b of beads) {
+        const edgeHere = waveY(b.x, frontY, sec);
+        if (edgeHere < b.y) continue;
+        const life = clamp01((sec - b.delay) / 1.35);
+        const beadY = b.y + b.driftSpeed * life * life;
+        const beadAlpha = b.alpha * (1 - life) * tailFade;
+        if (beadAlpha <= 0.01) continue;
+
+        ctx.save();
+        ctx.fillStyle = `rgba(224, 242, 254, ${beadAlpha})`;
+        ctx.beginPath();
+        ctx.arc(b.x, beadY, b.r * (1 - life * 0.3), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `rgba(255, 255, 255, ${beadAlpha * 0.9})`;
+        ctx.beginPath();
+        ctx.arc(b.x - b.r * 0.3, beadY - b.r * 0.3, b.r * 0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (elapsed < tTotal) {
+        rafId = requestAnimationFrame(frame);
+      } else {
+        meltSignal.active = false;
+        cleanup();
+        onComplete();
+      }
+    }
+
+    rafId = requestAnimationFrame(frame);
+  }
+
+  // --- Snowfall Engine ---
+  function initSnowfall() {
+    const root = document.querySelector<HTMLElement>('[data-xmas-control]');
+    if (!root || root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+
+    const defaultEnabled = root.dataset.defaultEnabled !== 'false';
+    const defaultIntensity = Number(root.dataset.defaultIntensity ?? 80);
+    const greeting = root.dataset.greeting || 'MERRY CHRISTMAS';
+
+    const state = loadState(defaultEnabled, defaultIntensity);
+
+    const trigger = root.querySelector<HTMLButtonElement>('[data-xmas-trigger]')!;
+    const popover = root.querySelector<HTMLElement>('[data-xmas-popover]')!;
+    const slider = root.querySelector<HTMLInputElement>('[data-xmas-slider]')!;
+    const pctLabel = root.querySelector<HTMLElement>('[data-xmas-pct]')!;
+    const toggleBtn = root.querySelector<HTMLButtonElement>('[data-xmas-toggle]')!;
+
+    const canvas = getOrCreateCanvas('xmas-snow-canvas', '9990');
+    const ctx = canvas.getContext('2d')!;
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.ceil(width * dpr);
+      canvas.height = Math.ceil(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    const flakes: Flake[] = [];
+    const meltSignal: MeltSignal = { active: false, frontY: -60 };
+    let rafId: number | null = null;
+    let lastTime = performance.now();
+    let cycleClock = 0;
+    let snowMasterAlpha = 0;
+    let masterFadeTarget = state.enabled ? 1 : 0;
+    let popoverOpen = false;
+    let isMelting = false;
+
+    function spawnFlake(randomY = false, startFade = 0): Flake {
+      const layer = Math.random();
+      const r =
+        layer > 0.86
+          ? 3.2 + Math.random() * 2.8
+          : layer > 0.45
+            ? 1.7 + Math.random() * 1.6
+            : 0.9 + Math.random() * 1.0;
+      return {
+        x: Math.random() * (width + 40) - 20,
+        y: randomY ? Math.random() * height : -12 - Math.random() * 30,
+        r,
+        vy: 18 + layer * 44 + Math.random() * 14,
+        vx: (Math.random() - 0.5) * 10,
+        phase: Math.random() * Math.PI * 2,
+        swayAmp: 8 + layer * 18,
+        swaySpeed: 0.4 + Math.random() * 0.7,
+        alpha: layer > 0.86 ? 0.55 + Math.random() * 0.35 : 0.35 + Math.random() * 0.5,
+        blur: layer > 0.8,
+        fade: startFade,
+        melting: false,
+        meltAge: 0
+      };
+    }
+
+    function isShowerActive(intensity: number, clockSec: number): boolean {
+      if (intensity >= 100) return true;
+      if (intensity <= 0) return false;
+      const showerSec = 10 + (intensity / 100) * 18;
+      const restSec = 4 + (1 - intensity / 100) * 12;
+      return clockSec % (showerSec + restSec) < showerSec;
+    }
+
+    function targetFlakeCount(intensity: number): number {
+      const isPhone = width < 640;
+      const maxFlakes = isPhone ? 75 : 150;
+      return Math.round((intensity / 100) * maxFlakes);
+    }
+
+    function renderLoop(now: number) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      cycleClock += dt;
+
+      // Smoothly ramp master canvas opacity in (or keep at 1 during active melt)
+      const fadeRate = masterFadeTarget > snowMasterAlpha ? 0.95 : 1.8;
+      if (snowMasterAlpha < masterFadeTarget) {
+        snowMasterAlpha = Math.min(masterFadeTarget, snowMasterAlpha + dt * fadeRate);
+      } else if (!meltSignal.active && snowMasterAlpha > masterFadeTarget) {
+        snowMasterAlpha = Math.max(masterFadeTarget, snowMasterAlpha - dt * fadeRate);
+      }
+
+      ctx.clearRect(0, 0, width, height);
+
+      if (state.enabled && !meltSignal.active && state.intensity > 0) {
+        const showering = isShowerActive(state.intensity, cycleClock);
+        const cap = targetFlakeCount(state.intensity);
+
+        if (showering && flakes.length < cap) {
+          const spawnBurst = Math.min(3, cap - flakes.length);
+          for (let i = 0; i < spawnBurst; i++) {
+            if (Math.random() < 0.32) flakes.push(spawnFlake(false, 0));
+          }
+        }
+      }
+
+      for (let i = flakes.length - 1; i >= 0; i--) {
+        const f = flakes[i];
+        f.fade = Math.min(1, f.fade + dt * 1.35);
+
+        // Trigger melt when the warm thaw wave reaches this flake
+        if (meltSignal.active && !f.melting) {
+          const waveHere = meltSignal.frontY + Math.sin(f.x * 0.015) * 26;
+          if (f.y < waveHere) {
+            f.melting = true;
+            f.meltAge = 0;
+          }
+        }
+
+        if (f.melting) {
+          f.meltAge += dt;
+          f.swayAmp *= Math.pow(0.06, dt);
+          f.vy = Math.min(560, f.vy + (290 + f.r * 55) * dt);
+          f.y += f.vy * dt;
+          f.x += f.vx * 0.35 * dt;
+
+          const meltAlpha = f.alpha * Math.max(0, 1 - f.meltAge / 0.85) * snowMasterAlpha;
+          if (meltAlpha <= 0.01 || f.y > height + 30) {
+            flakes.splice(i, 1);
+            continue;
+          }
+
+          // Morph snowflake into a glossy falling raindrop streak
+          const streakLen = Math.min(24, 3 + f.meltAge * 44 + f.vy * 0.025);
+          const grad = ctx.createLinearGradient(f.x, f.y - streakLen, f.x, f.y);
+          grad.addColorStop(0, 'rgba(219, 240, 255, 0)');
+          grad.addColorStop(1, `rgba(224, 242, 254, ${Math.min(1, meltAlpha * 1.15)})`);
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = Math.max(1.1, f.r * 0.65);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(f.x, f.y - streakLen);
+          ctx.lineTo(f.x, f.y);
+          ctx.stroke();
+
+          ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, meltAlpha * 1.2)})`;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, Math.max(1.1, f.r * 0.42), 0, Math.PI * 2);
+          ctx.fill();
+          continue;
+        }
+
+        // Regular gentle drifting snowflake
+        f.phase += f.swaySpeed * dt;
+        f.y += f.vy * dt;
+        f.x += (f.vx + Math.sin(f.phase) * f.swayAmp) * dt;
+
+        if (f.x < -30) f.x = width + 25;
+        if (f.x > width + 30) f.x = -25;
+
+        if (f.y > height + 16) {
+          if (
+            state.enabled &&
+            !meltSignal.active &&
+            state.intensity > 0 &&
+            isShowerActive(state.intensity, cycleClock)
+          ) {
+            flakes[i] = spawnFlake(false, 0);
+          } else {
+            flakes.splice(i, 1);
+            continue;
+          }
+        }
+
+        const effectiveAlpha = f.alpha * easeOutCubic(f.fade) * snowMasterAlpha;
+        if (effectiveAlpha <= 0.005) continue;
+
+        if (f.blur) {
+          const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 1.6);
+          grad.addColorStop(0, `rgba(255, 255, 255, ${effectiveAlpha})`);
+          grad.addColorStop(0.55, `rgba(225, 240, 255, ${effectiveAlpha * 0.55})`);
+          grad.addColorStop(1, 'rgba(225, 240, 255, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r * 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = `rgba(255, 255, 255, ${effectiveAlpha})`;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      if (state.enabled || meltSignal.active || flakes.length > 0) {
+        rafId = requestAnimationFrame(renderLoop);
+      } else {
+        rafId = null;
+      }
+    }
+
+    function ensureLoop() {
+      if (document.hidden || rafId !== null) return;
+      if (!state.enabled && !meltSignal.active && flakes.length === 0) return;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(renderLoop);
+    }
+
+    function stopLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function seedInitialFlakes(startFade = 0) {
+      flakes.length = 0;
+      const cap = targetFlakeCount(state.intensity);
+      const initial = Math.round(cap * 0.55);
+      for (let i = 0; i < initial; i++) {
+        flakes.push(spawnFlake(true, startFade));
+      }
+    }
+
+    function syncUI() {
+      const htmlState = isMelting ? 'melting' : state.enabled ? 'on' : 'off';
+      document.documentElement.dataset.xmas = htmlState;
+      trigger.classList.toggle('is-active', state.enabled);
+      slider.value = String(state.intensity);
+      slider.style.setProperty('--val', `${state.intensity}%`);
+      pctLabel.textContent = state.intensity === 100 ? 'Full' : `${state.intensity}%`;
+      toggleBtn.textContent = state.enabled ? 'Switch the look off' : 'Switch the look on';
+    }
+
+    function setOpen(open: boolean) {
+      popoverOpen = open;
+      popover.classList.toggle('is-open', open);
+      popover.setAttribute('aria-hidden', String(!open));
+      if (open) popover.removeAttribute('inert');
+      else popover.setAttribute('inert', '');
+      trigger.setAttribute('aria-expanded', String(open));
+    }
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(!popoverOpen);
+    });
+
+    slider.addEventListener('input', () => {
+      state.intensity = Number(slider.value);
+      if (!state.enabled && state.intensity > 0) {
+        cancelActiveTransition();
+        meltSignal.active = false;
+        isMelting = false;
+        state.enabled = true;
+        masterFadeTarget = 1;
+        snowMasterAlpha = Math.max(snowMasterAlpha, 0.05);
+        for (const f of flakes) {
+          f.melting = false;
+          f.meltAge = 0;
+        }
+        cycleClock = 0;
+      }
+      saveState(state);
+      syncUI();
+      ensureLoop();
+    });
+
+    toggleBtn.addEventListener('click', () => {
+      const turningOn = !state.enabled;
+      state.enabled = turningOn;
+      if (turningOn && state.intensity === 0) state.intensity = 80;
+      saveState(state);
+
+      if (turningOn) {
+        cancelActiveTransition();
+        meltSignal.active = false;
+        isMelting = false;
+        setOpen(false);
+        syncUI();
+
+        // Pause snowflakes briefly behind the solid frost sheet, then fade them in smoothly on reveal
+        snowMasterAlpha = 0;
+        masterFadeTarget = 0;
+        playShatterTransition(greeting, () => {
+          cycleClock = 0;
+          seedInitialFlakes(0.15);
+          snowMasterAlpha = 0;
+          masterFadeTarget = 1;
+          ensureLoop();
+        });
+      } else {
+        setOpen(false);
+        isMelting = true;
+        masterFadeTarget = 1;
+        syncUI();
+        ensureLoop();
+
+        playMeltTransition(meltSignal, () => {
+          isMelting = false;
+          meltSignal.active = false;
+          masterFadeTarget = 0;
+          snowMasterAlpha = 0;
+          flakes.length = 0;
+          stopLoop();
+          ctx.clearRect(0, 0, width, height);
+          syncUI();
+        });
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (popoverOpen && !root.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && popoverOpen) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopLoop();
+      else ensureLoop();
+    });
+
+    // Boot smoothly on load
+    syncUI();
+    if (state.enabled && state.intensity > 0) {
+      seedInitialFlakes(0.35);
+      snowMasterAlpha = 0;
+      masterFadeTarget = 1;
+      ensureLoop();
+    }
+  }
+
+  initSnowfall();
+  document.addEventListener('astro:page-load', initSnowfall);
+</script>
+
+<style>
+  .xmas-control {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    z-index: 9995;
+  }
+
+  .xmas-trigger {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    color: #9ca3af;
+    cursor: pointer;
+    transition:
+      color 0.3s ease,
+      background 0.3s ease,
+      box-shadow 0.4s ease,
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .xmas-trigger:hover {
+    color: #e0f2fe;
+    background: rgba(91, 192, 255, 0.14);
+    transform: rotate(30deg);
+  }
+
+  .xmas-trigger.is-active {
+    color: #ffffff;
+    background: rgba(186, 230, 253, 0.12);
+    box-shadow: 0 0 14px rgba(96, 165, 250, 0.4);
+  }
+
+  /* --- Popover Panel (smooth fade + scale) --- */
+  .xmas-popover {
+    position: absolute;
+    top: calc(100% + 0.7rem);
+    right: 0;
+    width: min(300px, calc(100vw - 2rem));
+    padding: 1rem 1.05rem 1.05rem;
+    background: rgba(11, 15, 22, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid #26303d;
+    border-top: 2px solid #5bc0ff;
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    color: #e5e7eb;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    text-align: left;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px) scale(0.97);
+    transform-origin: top right;
+    pointer-events: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.22s;
+  }
+
+  .xmas-popover.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    transition:
+      opacity 0.2s ease,
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
+  }
+
+  .xmas-popover-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 0.9rem;
+  }
+
+  .xmas-slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    color: #d1d5db;
+    margin-bottom: 0.45rem;
+  }
+
+  .xmas-pct {
+    font-weight: 700;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xmas-slider {
+    --val: 80%;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      #5bc0ff 0%,
+      #5bc0ff var(--val),
+      #2a323f var(--val),
+      #2a323f 100%
+    );
+    outline: none;
+    cursor: pointer;
+    margin: 0.25rem 0 0.7rem;
+  }
+
+  .xmas-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #5bc0ff;
+    box-shadow: 0 0 10px rgba(91, 192, 255, 0.7);
+    cursor: pointer;
+  }
+
+  .xmas-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #5bc0ff;
+    box-shadow: 0 0 10px rgba(91, 192, 255, 0.7);
+    cursor: pointer;
+  }
+
+  .xmas-hint {
+    margin: 0 0 1.25rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: #9ca3af;
+  }
+
+  .xmas-toggle-btn {
+    position: relative;
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    background: #141923;
+    border: 1px solid #303949;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .xmas-toggle-btn:hover {
+    border-color: #5bc0ff;
+    background: #1b2230;
+  }
+
+  /* Optional snow-cap utility: add class="xmas-cap" to any button/link */
+  :global(.xmas-cap) {
+    position: relative;
+    overflow: visible;
+  }
+
+  :global(.xmas-cap::before) {
+    content: '';
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    top: -10px;
+    height: 15px;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24' preserveAspectRatio='none'%3E%3Cpath d='M0,16 Q15,4 36,9 Q55,13 78,5 Q98,-1 124,8 Q144,14 168,5 Q192,-1 218,8 Q232,12 240,11 L240,19 Q230,22 224,15 Q214,12 198,17 Q176,20 156,15 Q138,24 128,15 Q110,12 88,16 Q66,22 46,15 Q28,12 14,18 Q6,21 0,16 Z' fill='%23dbeafe'/%3E%3Cpath d='M0,14 Q15,2 36,7 Q55,11 78,3 Q98,-2 124,6 Q144,12 168,3 Q192,-2 218,6 Q232,10 240,9 L240,14 Q226,15 212,12 Q188,16 164,12 Q138,17 116,12 Q92,16 68,12 Q42,16 18,12 Q6,15 0,14 Z' fill='%23ffffff'/%3E%3C/svg%3E");
+    opacity: 0;
+    transform-origin: top center;
+    transform: translateY(-6px) scaleY(0.35);
+    transition:
+      opacity 0.45s ease,
+      transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  :global(html[data-xmas='on'] .xmas-cap::before) {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+
+  :global(html[data-xmas='melting'] .xmas-cap::before) {
+    opacity: 0;
+    transform: translateY(8px) scaleY(0.12) scaleX(0.94);
+    transition:
+      opacity 0.9s ease-in,
+      transform 1.05s cubic-bezier(0.4, 0, 0.6, 1);
+  }
+</style>
