@@ -5,6 +5,7 @@ import BackgroundCanvas from '../components/BackgroundCanvas.astro';
 import MascotGif from '../components/MascotGif.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import { getCollection } from 'astro:content';
+import ChristmasMode from '../components/ChristmasMode.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -16,6 +17,7 @@ const posts = (await getCollection('blog'))
   })
   .slice(0, 5);
 ---
+
 
 <!doctype html>
 <html lang="en">
@@ -43,6 +45,25 @@ const posts = (await getCollection('blog'))
                 min-height: 100vh;
                 display: flex;
                 flex-direction: column;
+            }
+
+            /* --- Floating Snowflake Toggle --- */
+            .xmas-corner {
+                position: fixed;
+                top: 1rem;
+                right: 1.25rem;
+                z-index: 9995;
+            }
+
+            @media (max-width: 768px) {
+                .xmas-corner {
+                    top: 0.75rem;
+                    right: 0.75rem;
+                    background: rgba(11, 12, 16, 0.72);
+                    backdrop-filter: blur(8px);
+                    -webkit-backdrop-filter: blur(8px);
+                    border-radius: 999px;
+                }
             }
 
             .page-layout {
@@ -294,6 +315,19 @@ const posts = (await getCollection('blog'))
         </style>
 
         <style is:global>
+            .petal-layer {
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                pointer-events: none;
+                transition: opacity 0.35s ease;
+            }
+
+            html[data-xmas='on'] .petal-layer {
+                opacity: 0;
+                visibility: hidden;
+            }
+
             .terminal-line {
                 display: flex;
                 align-items: baseline;
@@ -332,7 +366,14 @@ const posts = (await getCollection('blog'))
         </style>
     </head>
     <body>
-        <BackgroundCanvas />
+        <div class="petal-layer">
+            <BackgroundCanvas />
+        </div>
+
+        <!-- Christmas Mode Toggle -->
+        <div class="xmas-corner">
+            <ChristmasMode />
+        </div>
 
         <div class="page-layout">
             <!-- Sidebar Navigation -->
